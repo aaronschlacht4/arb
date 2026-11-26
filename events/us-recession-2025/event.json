@@ -1,0 +1,17 @@
+{
+  "slug": "us-recession-2025",
+  "name": "US recession in 2025?",
+  "kalshi_ticker": "RECSSNBER-25",
+  "polymarket_condition_id": "0xfa48a99317daef1654d5b03e30557c4222f276657275628d9475e141c64b545d",
+  "polymarket_exchange": "0x4bfb41d5b3570defd03c39a9a4d8de6bd8b8982e",
+  "polymarket_token_ids": [
+    "104173557214744537570424345347209544585775842950109756851652855913015295701992",
+    "44528029102356085806317866371026691780796471200782980570839327755136990994869"
+  ],
+  "polymarket_market_slug": "us-recession-in-2025",
+  "window_seconds": 300,
+  "resolution": "NO",
+  "kalshi_title": "Will there be a recession in 2025?",
+  "kalshi_yes_sub_title": "Starts",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will there be a recession in 2025? [Starts]. Polymarket: US recession in 2025?. Polymarket volume 11,734,512 shares (Gamma). Both venues resolved NO."
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "best-ai-model-feb2026",
+  "name": "Will Anthropic have the best AI model at the end of February 2026?",
+  "kalshi_ticker": "KXLLM1-26FEB28-A",
+  "polymarket_condition_id": "0xcbf9e16f0ad8bef39c3860dda598df8c4906f737bbed4dc1c65f7e0c07675ab3",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "63143918686236233928672983984129058891473353803994659201131614781821505294362",
+    "17684103634551804737486484987140091628651099600063498180892004247805196400871"
+  ],
+  "polymarket_market_slug": "will-anthropic-have-the-best-ai-model-at-the-end-of-february-2026",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Best AI in Feb 2026?",
+  "kalshi_yes_sub_title": "Claude",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI in Feb 2026? [Claude]. Polymarket: Will Anthropic have the best AI model at the end of February 2026?. Polymarket volume 3,765,478 shares (Gamma). Both venues resolved YES."
+}

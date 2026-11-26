@@ -1,0 +1,17 @@
+{
+  "slug": "tipping-point-2024",
+  "name": "Will Pennsylvania be the tipping point state?",
+  "kalshi_ticker": "TIPPINGPOINT-24-PA",
+  "polymarket_condition_id": "0x58798f2c10ec863168c5fe947323744562c404280427c7a47d196a875cf0e0c1",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "61117867245992005853582565921588844568802748610716296099606527267215907175115",
+    "51457489142797367359910450178205727685697690007375232452968327589804914261554"
+  ],
+  "polymarket_market_slug": "will-pennsylvania-be-the-tipping-point-state",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Pennsylvania be the tipping point in the Presidential election?",
+  "kalshi_yes_sub_title": "Pennsylvania",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Pennsylvania be the tipping point in the Presidential election? [Pennsylvania]. Polymarket: Will Pennsylvania be the tipping point state?. Polymarket volume 1,458,524 shares (Gamma). Both venues resolved YES."
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "treasury-sec-bessent",
+  "name": "Will Trump nominate Scott Bessent for Treasury Secretary?",
+  "kalshi_ticker": "KXSECTREASURY-26DEC31-SB",
+  "polymarket_condition_id": "0xfeaf0ffc3e3e658687bcdcab297333ac981025bf9a4277facae81123af4708e8",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "21438346133115094145128657277102021187350436482919797212021824733460300922914",
+    "67712476252936089088826817660848917532733707194504904114376374150630355401783"
+  ],
+  "polymarket_market_slug": "will-trump-nominate-scott-bessent-for-treasury-secretary",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Scott Bessent be confirmed as Secretary of the Treasury by Dec 31, 2026?",
+  "kalshi_yes_sub_title": "Scott Bessent",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Scott Bessent be confirmed as Secretary of the Treasury by Dec 31, 2026? [Scott Bessent]. Polymarket: Will Trump nominate Scott Bessent for Treasury Secretary?. Polymarket volume 982,379 shares (Gamma). Both venues resolved YES."
+}

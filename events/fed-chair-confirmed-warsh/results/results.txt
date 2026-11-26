@@ -1,0 +1,13 @@
+Poly tokens: 23541.0
+Poly expense: 197933.2279999992
+Poly payback: 202450.0
+Poly earnings: 4516.772000000812
+Poly net: 4516.772000000212
+
+Kalshi tokens: -23541.0
+Kalshi expense: 180700.04799999984
+Kalshi payback: 178909.0
+Kalshi earnings: -1791.0479999998352
+Kalshi net: -1791.0480000002462
+
+Net: 2725.7239999999656

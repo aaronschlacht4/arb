@@ -1,0 +1,17 @@
+{
+  "slug": "fed-chair-confirmed-warsh",
+  "name": "Will Kevin Warsh be confirmed as Fed Chair?",
+  "kalshi_ticker": "KXFEDCHAIRCONFIRM-KWAR",
+  "polymarket_condition_id": "0x23dbb60ade08c2664ac29488325afbc0136735bc7beb9180d9c0cb72620b0b13",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "66581786403328670900354976753624410175196577607177076834389236263921375429170",
+    "3876932777755902749468121601646089024305341782074421122084579624831540574264"
+  ],
+  "polymarket_market_slug": "will-kevin-warsh-be-confirmed-as-fed-chair",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Kevin Warsh be confirmed as chair of the Board of Governors of the Federal Reserve System before Jan 1, 2029?",
+  "kalshi_yes_sub_title": "Kevin Warsh",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Kevin Warsh be confirmed as chair of the Board of Governors of the Federal Reserve System before Jan 1, 2029? [Kevin Warsh]. Polymarket: Will Kevin Warsh be confirmed as Fed Chair?. Polymarket volume 14,412,258 shares (Gamma). Both venues resolved YES."
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "michigan-2024",
+  "name": "Will a Republican win Michigan Presidential Election?",
+  "kalshi_ticker": "PRESPARTYMI-24-R",
+  "polymarket_condition_id": "0xbb01eefb24a38a9aa1921ec168d3049e7374b28a2540937d06b3ff2524d66627",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "105184348976114274990683066782141725521410345945023353024053078695238621958578",
+    "15594057843994379010830396426972640810046245426525810058698162482005241757000"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-michigan-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Michigan in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Michigan in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Michigan Presidential Election?. Polymarket volume 8,427,215 shares (Gamma). Both venues resolved YES."
+}

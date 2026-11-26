@@ -1,68 +1,68 @@
 [
   {
-    "slug": "presidential-2024-harris",
-    "name": "Will Kamala Harris win the 2024 US Presidential Election?",
-    "kalshi_ticker": "PRES-2024-KH",
-    "polymarket_condition_id": "0xc6485bb7ea46d7bb89beb9c91e7572ecfc72a6273789496f78bc5e989e4d1638",
-    "resolution": "NO",
+    "slug": "hungary-pm-magyar",
+    "name": "Will the next Prime Minister of Hungary be P\u00e9ter Magyar?",
+    "kalshi_ticker": "KXNEXTHUNGARYPM-26MAY01-PMAG",
+    "polymarket_condition_id": "0x1480b819d03d4b6388d70e848b0384adf38c38d955cb783cdbcf6d4a436dee14",
+    "resolution": "YES",
     "window_seconds": 300,
     "files": {
       "kalshi_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\kalshi_sorted_for_arb.csv",
-        "bytes": 17858223,
-        "rows": 213961
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\kalshi_sorted_for_arb.csv",
+        "bytes": 416816,
+        "rows": 5101
       },
       "poly_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\poly_sorted_for_arb.csv",
-        "bytes": 146736735,
-        "rows": 1269208
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\poly_sorted_for_arb.csv",
+        "bytes": 6642341,
+        "rows": 59417
       },
       "kalshi_poly_merged_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\kalshi_poly_merged_sorted_for_arb.csv",
-        "bytes": 147847278,
-        "rows": 1483169
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\kalshi_poly_merged_sorted_for_arb.csv",
+        "bytes": 6436978,
+        "rows": 64518
       },
       "merged_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\merged_sorted_for_arb.csv",
-        "bytes": 147847278,
-        "rows": 1483169
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\merged_sorted_for_arb.csv",
+        "bytes": 6436978,
+        "rows": 64518
       },
       "matched_trades": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\matched_trades.csv",
-        "bytes": 33357461,
-        "rows": 334862
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\matched_trades.csv",
+        "bytes": 1081775,
+        "rows": 11351
       },
       "arbitrage_final": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\arbitrage_final.csv",
-        "bytes": 16672968,
-        "rows": 309300
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\arbitrage_final.csv",
+        "bytes": 466598,
+        "rows": 8897
       },
       "results": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\results.txt",
-        "bytes": 336,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\results.txt",
+        "bytes": 329,
         "rows": null
       },
       "charts_html": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\charts.html",
-        "bytes": 87532,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\charts.html",
+        "bytes": 83279,
         "rows": null
       },
       "prices_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\prices.png",
-        "bytes": 85045,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\prices.png",
+        "bytes": 62484,
         "rows": null
       },
       "positions_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\positions.png",
-        "bytes": 58695,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\positions.png",
+        "bytes": 46594,
         "rows": null
       },
       "locked_in_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\locked_in.png",
-        "bytes": 50721,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\hungary-pm-magyar\\results\\locked_in.png",
+        "bytes": 37434,
         "rows": null
       }
     },
-    "net": 2758285.1679976434
+    "net": 12992.587999998766
   }
 ]

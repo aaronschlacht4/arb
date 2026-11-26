@@ -1,0 +1,17 @@
+{
+  "slug": "next-pope-2025",
+  "name": "Will Robert Francis Prevost be the next pope?",
+  "kalshi_ticker": "KXNEXTPOPE-35-RPRE",
+  "polymarket_condition_id": "0x14197a2979391a7bb1e6918582334640f309c22c7718f824c9fa1e149302662f",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "113845724700054083561790691604568760899627369924969834963221702983533500982036",
+    "88585984404869776068162297111450771259565402530236293711022616177316852459196"
+  ],
+  "polymarket_market_slug": "will-robert-francis-prevost-be-the-next-pope",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Who will the next Pope be?",
+  "kalshi_yes_sub_title": "Robert Prevost",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will the next Pope be? [Robert Prevost]. Polymarket: Will Robert Francis Prevost be the next pope?. Polymarket volume 1,415,174 shares (Gamma). Both venues resolved YES."
+}

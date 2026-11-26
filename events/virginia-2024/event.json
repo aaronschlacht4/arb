@@ -1,0 +1,17 @@
+{
+  "slug": "virginia-2024",
+  "name": "Will a Democrat win Virginia Presidential Election?",
+  "kalshi_ticker": "PRESPARTYVA-24-D",
+  "polymarket_condition_id": "0x2758b209d0ce348873b100c1205c2e3c2449222f211e4e9857e29e3071a65fad",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "27523375682021765390588187766633015068126055655405967473976256668819938305564",
+    "100012098696512710839019980186408856624583838884974450954169454065204180810679"
+  ],
+  "polymarket_market_slug": "will-a-democrat-win-virginia-in-the-2024-us-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Democratic party win Virginia in the presidential election?",
+  "kalshi_yes_sub_title": "Kamala Harris",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Democratic party win Virginia in the presidential election? [Kamala Harris]. Polymarket: Will a Democrat win Virginia Presidential Election?. Polymarket volume 4,684,337 shares (Gamma). Both venues resolved YES."
+}

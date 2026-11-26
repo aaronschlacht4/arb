@@ -1,0 +1,17 @@
+{
+  "slug": "wisconsin-closest",
+  "name": "Will Wisconsin be the closest state?",
+  "kalshi_ticker": "CLOSESTSTATE-24-WI",
+  "polymarket_condition_id": "0x77424e91e4933ba8319c514dea8c16a166b9fe40ff46414c830b2f37466db5cd",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "58022934980858433798203941061801509116020035167250230616980119452782213401743",
+    "65957049787743722299367771976288574280610061816841687850147954811018229268145"
+  ],
+  "polymarket_market_slug": "will-wisconsin-be-the-closest-state",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Wisconsin be the closest state in the Presidential election?",
+  "kalshi_yes_sub_title": "Wisconsin",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Wisconsin be the closest state in the Presidential election? [Wisconsin]. Polymarket: Will Wisconsin be the closest state? . Polymarket volume 495,098 shares (Gamma). Both venues resolved YES."
+}

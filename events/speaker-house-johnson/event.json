@@ -1,0 +1,17 @@
+{
+  "slug": "speaker-house-johnson",
+  "name": "Will Mike Johnson be the first elected Speaker of the House for the 119th congress?",
+  "kalshi_ticker": "KXSPEAKER-MJ",
+  "polymarket_condition_id": "0x64a87c7559aef832f6630af3e501919fb47a5d0107dbb1eb2236f71f910e5bdf",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "39881899903855950095187972183395460164922040446051561494839991744856269622262",
+    "112327976993669100926633417538362469277356074697005701329968431119131845652820"
+  ],
+  "polymarket_market_slug": "will-mike-johnson-be-the-first-elected-speaker-of-the-house-for-the-119th-congress",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Mike Johnson be Speaker of the House?",
+  "kalshi_yes_sub_title": "Mike Johnson",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Mike Johnson be Speaker of the House? [Mike Johnson]. Polymarket: Will Mike Johnson be the first elected Speaker of the House for the 119th congress?. Polymarket volume 2,104,865 shares (Gamma). Both venues resolved YES."
+}

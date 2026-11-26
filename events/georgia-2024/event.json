@@ -1,0 +1,17 @@
+{
+  "slug": "georgia-2024",
+  "name": "Will a Republican win Georgia Presidential Election?",
+  "kalshi_ticker": "PRESPARTYGA-24-R",
+  "polymarket_condition_id": "0x7606802127355512c8f8ff9c70ef27a2717a8554374d84452de4c7d28147338d",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "10874846387975190407444713373765853114527145924436779240006871443341352408992",
+    "6181401096199368004324244642874162057010167408218412244771664244595886623212"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-georgia-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Georgia in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Georgia in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Georgia Presidential Election?. Polymarket volume 6,457,569 shares (Gamma). Both venues resolved YES."
+}

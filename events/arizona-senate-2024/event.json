@@ -1,0 +1,17 @@
+{
+  "slug": "arizona-senate-2024",
+  "name": "Will a Democrat win Arizona US Senate Election?",
+  "kalshi_ticker": "SENATEAZ-24-D",
+  "polymarket_condition_id": "0xb17631413f217b33763f011a61990dd420f760af13bba6cdccd68c52b2b72d4e",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "104418202650000003466724307383826189852812346194106831978945737070954365347089",
+    "18774476248896549691678360856198707466024027698380587795158227245793286303542"
+  ],
+  "polymarket_market_slug": "will-a-democrat-win-arizona-us-senate-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Democratics win the Senate race in Arizona?",
+  "kalshi_yes_sub_title": "Ruben Gallego",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Democratics win the Senate race in Arizona? [Ruben Gallego]. Polymarket: Will a Democrat win Arizona US Senate Election?. Polymarket volume 6,754,634 shares (Gamma). Both venues resolved YES."
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "game-of-the-year-2025",
+  "name": "Will Clair Obscur: Expedition 33 win Game of the Year at the 2025 Game Awards?",
+  "kalshi_ticker": "KXGAMEAWARDS-2025-COB",
+  "polymarket_condition_id": "0x3a99e55a822e70a74f1932fa96002de371cce1f40452e240cd51da34c3116e30",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "78357762592978490178293202908734351176692456986747495898489413720033857362181",
+    "115286522115772441289194716827167417099015351459821224131501168616456727091085"
+  ],
+  "polymarket_market_slug": "will-clair-obscur-expedition-33-win-game-of-the-year-at-the-2025-game-awards",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "2025 Game of the Year?",
+  "kalshi_yes_sub_title": "Clair Obscur: Expedition 33",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: 2025 Game of the Year? [Clair Obscur: Expedition 33]. Polymarket: Will Clair Obscur: Expedition 33 win Game of the Year at the 2025 Game Awards?. Polymarket volume 1,578,160 shares (Gamma). Both venues resolved YES."
+}

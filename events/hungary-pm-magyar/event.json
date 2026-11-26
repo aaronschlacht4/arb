@@ -1,0 +1,17 @@
+{
+  "slug": "hungary-pm-magyar",
+  "name": "Will the next Prime Minister of Hungary be P\u00e9ter Magyar?",
+  "kalshi_ticker": "KXNEXTHUNGARYPM-26MAY01-PMAG",
+  "polymarket_condition_id": "0x1480b819d03d4b6388d70e848b0384adf38c38d955cb783cdbcf6d4a436dee14",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "94192784911459194325909253314484842244405314804074606736702592885535642919725",
+    "114802065330196313748583636362219556679241104184345158405411161275523811071216"
+  ],
+  "polymarket_market_slug": "will-the-next-prime-minister-of-hungary-be-pter-magyar",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will P\u00e9ter Magyar become Prime Minister of Hungary following the 2026 Hungarian parliamentary election?",
+  "kalshi_yes_sub_title": "P\u00e9ter Magyar",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will P\u00e9ter Magyar become Prime Minister of Hungary following the 2026 Hungarian parliamentary election? [P\u00e9ter Magyar]. Polymarket: Will the next Prime Minister of Hungary be P\u00e9ter Magyar?. Polymarket volume 24,555,476 shares (Gamma). Both venues resolved YES."
+}

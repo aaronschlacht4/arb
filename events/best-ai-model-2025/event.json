@@ -1,0 +1,17 @@
+{
+  "slug": "best-ai-model-2025",
+  "name": "Will Google have the top AI model on December 31?",
+  "kalshi_ticker": "KXLLM1-25DEC31-GOOG",
+  "polymarket_condition_id": "0x7d98815be880769be11a63b4df815b9bdcbf6ae007a8caaba9a2909816a8d1c6",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "95439201103958291841222373625424698303339849105476314992984252617398188905150",
+    "56700920570772611352447671072645661081247297678677316893421987058530396786756"
+  ],
+  "polymarket_market_slug": "which-company-has-best-ai-model-end-of-2025",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Best AI at year end?",
+  "kalshi_yes_sub_title": "Gemini",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI at year end? [Gemini]. Polymarket: Will Google have the top AI model on December 31?. Polymarket volume 4,201,493 shares (Gamma). Both venues resolved YES."
+}

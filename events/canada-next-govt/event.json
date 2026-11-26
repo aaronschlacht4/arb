@@ -1,0 +1,17 @@
+{
+  "slug": "canada-next-govt",
+  "name": "Will the next Government of Canada be a Liberal minority?",
+  "kalshi_ticker": "KXCANCOALITION-30-LMINOR",
+  "polymarket_condition_id": "0xa90d2e947583a50964efe154c9e5464eeb71f49effc0d401a85649b2fcec6dd7",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "9708203345027856824421334131386079766122407206455663889077270680322040523378",
+    "21327072417587669226550088663423754854049108497487219483025613376775942905902"
+  ],
+  "polymarket_market_slug": "will-the-next-government-of-canada-be-a-liberal-minority",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Liberal minority make up the next government of Canada?",
+  "kalshi_yes_sub_title": "Liberal minority",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Liberal minority make up the next government of Canada? [Liberal minority]. Polymarket: Will the next Government of Canada be a Liberal minority?. Polymarket volume 4,811,448 shares (Gamma). Both venues resolved YES."
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "iowa-2024",
+  "name": "Will a Republican win Iowa Presidential Election?",
+  "kalshi_ticker": "PRESPARTYIA-24-R",
+  "polymarket_condition_id": "0xf15c3b1459441d68519b4a698e8b971ffc9001d8a0438010e8acc2d0fc083c75",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "51333916780794331940122386074682365133249796682848404065652214647384231275041",
+    "42800497514834535295319862450083087870390769783910004033589530448478990803871"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-iowa-in-the-2024-us-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Iowa in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Iowa in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Iowa Presidential Election?. Polymarket volume 3,302,883 shares (Gamma). Both venues resolved YES. NOTE: User's label says 'Margin of Victory' but both links are the WINNER market."
+}

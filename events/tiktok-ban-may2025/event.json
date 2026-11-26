@@ -1,0 +1,17 @@
+{
+  "slug": "tiktok-ban-may2025",
+  "name": "TikTok banned in the US before May 2025?",
+  "kalshi_ticker": "TIKTOKBAN-25APR30",
+  "polymarket_condition_id": "0xef8cf8b45ef7e3a607a72b6e1d56bede869fdd81795b63db847de1090bf11c41",
+  "polymarket_exchange": "0x4bfb41d5b3570defd03c39a9a4d8de6bd8b8982e",
+  "polymarket_token_ids": [
+    "24635636911615866092589652362670811323984202357282728474473612545495782013438",
+    "77833150719418088778043805955239482801946237829699651267940477301583416794868"
+  ],
+  "polymarket_market_slug": "tiktok-banned-in-the-us-before-may-2025",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will TikTok be banned by April 30, 2025?",
+  "kalshi_yes_sub_title": "Bans",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will TikTok be banned by April 30, 2025? [Bans]. Polymarket: TikTok banned in the US before May 2025?. Polymarket volume 119,653,358 shares (Gamma). Both venues resolved YES."
+}

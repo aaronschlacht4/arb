@@ -1,0 +1,17 @@
+{
+  "slug": "nobel-peace-2025",
+  "name": "Will Mar\u00eda Corina Machado win the Nobel Peace Prize in 2025?",
+  "kalshi_ticker": "KXNOBELPEACE-25-MARI",
+  "polymarket_condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "75406677405586796507165996816755205915219135539748390183994296030461533919844",
+    "97086808654593962926257938662068923166271957549978936996637041103040300675718"
+  ],
+  "polymarket_market_slug": "will-mara-corina-machado-win-the-nobel-peace-prize-in-2025",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Who will win the Nobel Peace Prize?",
+  "kalshi_yes_sub_title": "Mar\u00eda Corina Machado",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will win the Nobel Peace Prize? [Mar\u00eda Corina Machado]. Polymarket: Will Mar\u00eda Corina Machado win the Nobel Peace Prize in 2025?. Polymarket volume 2,243,006 shares (Gamma). Both venues resolved YES. NOTE: Polymarket has bespoke precedence rules across a candidate list; Kalshi is a single name. Compare with care."
+}

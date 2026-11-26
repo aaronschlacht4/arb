@@ -1,0 +1,17 @@
+{
+  "slug": "pennsylvania-2024",
+  "name": "Will a Republican win Pennsylvania Presidential Election?",
+  "kalshi_ticker": "PRESPARTYPA-24-R",
+  "polymarket_condition_id": "0xa923afcb8297e3ade170f2f8c088f3c277557fadef2c67054d72cc59f8504b2b",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "75951511934878014812323289513632732239356274541965522720897159608390126393735",
+    "80692267952118231579739078214722079301718527753004959099480302005191158711065"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-pennsylvania-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Pennsylvania in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Pennsylvania in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Pennsylvania Presidential Election?. Polymarket volume 12,519,682 shares (Gamma). Both venues resolved YES."
+}

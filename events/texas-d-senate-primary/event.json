@@ -1,0 +1,17 @@
+{
+  "slug": "texas-d-senate-primary",
+  "name": "Will James Talarico be the Democratic nominee for Senate in Texas?",
+  "kalshi_ticker": "KXSENATETXD-26-JTAL",
+  "polymarket_condition_id": "0x301357b52de467d3f71833deb600bc43346aeafe09b7c473a82f436699b459da",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "103059171780607265770750564839754200452237328355075729499557091582741254890636",
+    "88434493853941213975079331102370638681921098154575483663031363743825160740948"
+  ],
+  "polymarket_market_slug": "will-james-talarico-be-the-democratic-nominee-for-senate-in-texas",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will James Talarico be the Democratic nominee for the Senate in Texas?",
+  "kalshi_yes_sub_title": "James Talarico",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will James Talarico be the Democratic nominee for the Senate in Texas? [James Talarico]. Polymarket: Will James Talarico be the Democratic nominee for Senate in Texas?. Polymarket volume 3,532,610 shares (Gamma). Both venues resolved YES."
+}

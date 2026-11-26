@@ -1,0 +1,17 @@
+{
+  "slug": "nevada-2024",
+  "name": "Will a Republican win Nevada Presidential Election?",
+  "kalshi_ticker": "PRESPARTYNV-24-R",
+  "polymarket_condition_id": "0xdd2f4921a562fc4d18c0bde327d2a9315352a3ba4137656112b9b1770fd1f2a9",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "22811156622772246927379314532791131581149105511872861362055243423465705837015",
+    "35352876327642053389894511282626265616296126212238181011612882932646625871390"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-nevada-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Nevada in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Nevada in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Nevada Presidential Election?. Polymarket volume 6,181,382 shares (Gamma). Both venues resolved YES."
+}

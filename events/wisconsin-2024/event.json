@@ -1,0 +1,17 @@
+{
+  "slug": "wisconsin-2024",
+  "name": "Will a Republican win Wisconsin Presidential Election?",
+  "kalshi_ticker": "PRESPARTYWI-24-R",
+  "polymarket_condition_id": "0xa59e2e79dc1a564477c8d77dc32c30b37c0f4c8782c8cc062a7f788295cd91bb",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "8506489790932625039746959405160059426243994232527626857062384302531008283468",
+    "37895399735091212468277241955774995998030599087730955643490691793429355663153"
+  ],
+  "polymarket_market_slug": "will-a-republican-win-wisconsin-presidential-election",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will the Republican party win Wisconsin in the presidential election?",
+  "kalshi_yes_sub_title": "Donald Trump",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Wisconsin in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Wisconsin Presidential Election?. Polymarket volume 4,183,199 shares (Gamma). Both venues resolved YES."
+}

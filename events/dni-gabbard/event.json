@@ -1,0 +1,17 @@
+{
+  "slug": "dni-gabbard",
+  "name": "Tulsi Gabbard confirmed as Director of National Intelligence?",
+  "kalshi_ticker": "KXDNI-26DEC31-TG",
+  "polymarket_condition_id": "0xe8e3ca717d93be1f6fccea2cc168aeea15f2568466f37121d780efe32eae33e1",
+  "polymarket_exchange": "0x4bfb41d5b3570defd03c39a9a4d8de6bd8b8982e",
+  "polymarket_token_ids": [
+    "60364069970854816538565375346194632402591212592647695678862511829703437357316",
+    "33843161232916927501629054405412302763791703926033811731780217698254022323221"
+  ],
+  "polymarket_market_slug": "tulsi-gabbard-confirmed-as-dni",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Will Tulsi Gabbard be confirmed as Director of National Intelligence by Dec 31, 2026?",
+  "kalshi_yes_sub_title": "Tulsi Gabbard",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Tulsi Gabbard be confirmed as Director of National Intelligence by Dec 31, 2026? [Tulsi Gabbard]. Polymarket: Tulsi Gabbard confirmed as Director of National Intelligence?. Polymarket volume 5,257,374 shares (Gamma). Both venues resolved YES."
+}

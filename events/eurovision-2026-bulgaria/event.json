@@ -1,0 +1,17 @@
+{
+  "slug": "eurovision-2026-bulgaria",
+  "name": "Will Bulgaria win Eurovision 2026?",
+  "kalshi_ticker": "KXEUROVISION-26-BUL",
+  "polymarket_condition_id": "0xff081c52486b2843da251a6d97187318a578af62f2a16cb47c9531fea1e8c1ee",
+  "polymarket_exchange": "0xc5d563a36ae78145c45a50134d48a1215220f80a",
+  "polymarket_token_ids": [
+    "27523116703078952225192857973867055358094596184835951341621932820763500836245",
+    "82153965757439893426905465298932772930932873552379926260103499861966360148778"
+  ],
+  "polymarket_market_slug": "will-bulgaria-win-eurovision-2026",
+  "window_seconds": 300,
+  "resolution": "YES",
+  "kalshi_title": "Eurovision Winner 2026",
+  "kalshi_yes_sub_title": "Bulgaria",
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Eurovision Winner 2026 [Bulgaria]. Polymarket: Will Bulgaria win Eurovision 2026?. Polymarket volume 6,729,770 shares (Gamma). Both venues resolved YES."
+}
