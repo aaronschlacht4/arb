@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "popvote-2024-v2",
+    "problems": [],
+    "notes": [],
+    "k_rows": 37480,
+    "k_contracts": 36740947.0,
+    "k_raw": 37480,
+    "k_api": 37480,
+    "k_api_contracts": 36740947.0,
+    "k_match": true,
+    "p_raw": 168432,
+    "p_rows": 168432,
+    "p_shares": 119933283.46818282,
+    "gamma": 119932620.818624,
+    "p_ratio": 1.0000055251820088,
+    "p_api_rows": 168432,
+    "p5_complete": true,
+    "p5_ok": true
+  },
+  {
+    "slug": "presidential-2024-v2",
+    "problems": [],
+    "notes": [
+      "P3 shares 2.43% above Gamma (Gamma under-reports; see migration notes)"
+    ],
+    "k_rows": 287494,
+    "k_contracts": 262334207.0,
+    "k_raw": 287494,
+    "k_api": 287494,
+    "k_api_contracts": 262334207.0,
+    "k_match": true,
+    "p_raw": 2359913,
+    "p_rows": 2359913,
+    "p_shares": 1568716366.52294,
+    "gamma": 1531479284.504353,
+    "p_ratio": 1.0243144536105417,
+    "p_api_rows": 2359913,
+    "p5_complete": true,
+    "p5_ok": true
+  }
+]
