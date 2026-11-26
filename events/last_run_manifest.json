@@ -1,68 +1,68 @@
 [
   {
-    "slug": "presidential-2024",
-    "name": "Will Donald Trump win the 2024 US Presidential Election?",
-    "kalshi_ticker": "PRES-2024-DJT",
-    "polymarket_condition_id": "0xdd22472e552920b8438158ea7238bfadfa4f736aa4cee91a6b86c39ead110917",
-    "resolution": "YES",
+    "slug": "presidential-2024-harris",
+    "name": "Will Kamala Harris win the 2024 US Presidential Election?",
+    "kalshi_ticker": "PRES-2024-KH",
+    "polymarket_condition_id": "0xc6485bb7ea46d7bb89beb9c91e7572ecfc72a6273789496f78bc5e989e4d1638",
+    "resolution": "NO",
     "window_seconds": 300,
     "files": {
       "kalshi_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\kalshi_sorted_for_arb.csv",
-        "bytes": 23957273,
-        "rows": 287494
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\kalshi_sorted_for_arb.csv",
+        "bytes": 17858223,
+        "rows": 213961
       },
       "poly_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\poly_sorted_for_arb.csv",
-        "bytes": 499039288,
-        "rows": 2727423
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\poly_sorted_for_arb.csv",
+        "bytes": 146736735,
+        "rows": 1269208
       },
       "kalshi_poly_merged_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\kalshi_poly_merged_sorted_for_arb.csv",
-        "bytes": 487382300,
-        "rows": 3014917
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\kalshi_poly_merged_sorted_for_arb.csv",
+        "bytes": 147847278,
+        "rows": 1483169
       },
       "merged_sorted_for_arb": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\merged_sorted_for_arb.csv",
-        "bytes": 487382300,
-        "rows": 3014917
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\merged_sorted_for_arb.csv",
+        "bytes": 147847278,
+        "rows": 1483169
       },
       "matched_trades": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\matched_trades.csv",
-        "bytes": 88541534,
-        "rows": 573439
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\matched_trades.csv",
+        "bytes": 33357461,
+        "rows": 334862
       },
       "arbitrage_final": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\arbitrage_final.csv",
-        "bytes": 28328844,
-        "rows": 526419
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\arbitrage_final.csv",
+        "bytes": 16672968,
+        "rows": 309300
       },
       "results": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\results.txt",
-        "bytes": 333,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\results.txt",
+        "bytes": 336,
         "rows": null
       },
       "charts_html": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\charts.html",
-        "bytes": 87530,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\charts.html",
+        "bytes": 87532,
         "rows": null
       },
       "prices_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\prices.png",
-        "bytes": 85297,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\prices.png",
+        "bytes": 85045,
         "rows": null
       },
       "positions_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\positions.png",
-        "bytes": 62511,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\positions.png",
+        "bytes": 58695,
         "rows": null
       },
       "locked_in_png": {
-        "path": "C:\\Users\\aschl\\Downloads\\arb\\arb\\events\\presidential-2024\\results\\locked_in.png",
-        "bytes": 50868,
+        "path": "C:\\Users\\aschl\\Downloads\\arb\\events\\presidential-2024-harris\\results\\locked_in.png",
+        "bytes": 50721,
         "rows": null
       }
     },
-    "net": 3049167.698997304
+    "net": 2758285.1679976434
   }
 ]
