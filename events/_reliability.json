@@ -42,18 +42,18 @@
   {
     "slug": "presidential-2024-harris",
     "grade": "SOLID",
-    "net": 2791340.4649990015,
+    "net": 2794698.6749991886,
     "kalshi_source": "published reports",
     "kalshi_trades": 214967,
     "kalshi_recovered": 1006,
     "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 32,
-    "worst_liquid_gap": 0.0502,
+    "worst_liquid_gap": 0.0499,
     "established": [
       "Kalshi from published reports (+1,006 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order",
       "no liquid day exceeds 0.12 (worst 0.050)"
     ],
     "caution": [],

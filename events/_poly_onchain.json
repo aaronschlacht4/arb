@@ -8,6 +8,15 @@
     "window": "2024-10-05..2024-11-05",
     "window_kind": "event matched window"
   },
+  "presidential-2024-harris": {
+    "chain_borrowed_from": null,
+    "complete": true,
+    "verdicts": {
+      "dataapi": "COMPLETE (notional_usd convention differs)"
+    },
+    "window": "2024-10-05..2024-11-05",
+    "window_kind": "event matched window"
+  },
   "presidential-2024-v2": {
     "chain_borrowed_from": "presidential-2024",
     "complete": true,
