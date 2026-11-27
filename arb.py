@@ -67,6 +67,8 @@ STAGES = {
     "summary":         ("arbpipe.arbitrage.summary", "per-venue P&L -> results.txt"),
 
     "charts":          ("arbpipe.report.charts", "charts.html + 3 PNGs"),
+    "reliability":     ("arbpipe.report.reliability",
+                        "per-event grade: how much of each Net is established"),
     "sync":            ("arbpipe.report.sync",
                         "venue synchronisation timing (needs pandas)"),
 }
