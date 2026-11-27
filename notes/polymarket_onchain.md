@@ -89,6 +89,63 @@ blocks 63,200,000..63,202,000 produced output **byte-identical** to three
 separate single-market scans (525 / 525 / 346 logs, `cmp -s`). The routing is
 also unit-tested without a network.
 
+## The full sweep: balanced by work, and what it costs
+
+Splitting a sweep by block count is wrong, and badly so. Probing 40 windows
+across the main exchange's span shows `OrderFilled` density varying **3,500x**
+-- 0.01 logs/block in early 2024 against 34.65 in 2026. Four equal-block
+workers ran at 9,600 / 986 / 363 / 147 blocks/s; one owned about half the work
+and was headed for 16.7 h alone while the others idled.
+
+**More workers do not fix that.** Measured: 4 unbalanced workers sustained
+~5,900 logs/s, 14 balanced ones ~5,743. The endpoint caps on **data volume**,
+not request rate, so parallelism is already saturated at four. The gain is
+entirely in balance -- equal-work ranges put every worker across the line
+together.
+
+Total work, from the density profiles:
+
+| pass | events | blocks | logs | at ~5,700 logs/s |
+|---|---|---|---|---|
+| main CTF Exchange | 30 | 26.2M remaining | ~247M | ~10.4 h |
+| neg-risk exchange | 5 | 20.5M | ~256M | ~12.5 h |
+| **all 38** | | | **~503M** | **~24.5 h** |
+
+They run in **series**, not parallel: the total is the same either way because
+the cap is shared, but in series the 30 main-exchange events finish at ~10 h
+instead of every event waiting ~24 h.
+
+Integrating density *within* each span matters -- the neg-risk range is two
+disjoint spans, and interpolating across the 4.4M-block gap between them
+inflated the estimate from 256M logs to 767M.
+
+### Assembling it safely
+
+`scripts/finish_poly_sweep.py` merges the per-worker parts, and checks the two
+things that could quietly go wrong:
+
+1. **Coverage.** The parts must tile the swept span. A gap is
+   indistinguishable later from a market that did not trade, so it is checked
+   against the launch manifest rather than inferred from the data.
+2. **Truncation.** A gzip stream being appended to carries no end-of-stream
+   marker, and a worker that is killed leaves one that way permanently. The
+   merge keeps everything that was flushed, then proves the part reached what
+   it claims **from the worker's checkpoint, not from its highest recovered
+   log**. The checkpoint is written only after every handle flushes, so it is
+   sparsity-independent. The highest-log version is not, and it failed two
+   perfectly sound ranges before being replaced -- a quiet market simply has
+   no log near a boundary.
+
+It also deduplicates on `(transactionHash, logIndex)`. Ranges are disjoint so
+that should be impossible, but a worker killed between its flush and its
+checkpoint write leaves logs the checkpoint does not know about, which a
+resume then writes again. The first four workers here were killed mid-flight
+to be rebalanced, and the dry run found exactly 4 such overlapping regions.
+
+Verified against the live sweep: the 4 killed workers pass with +282,898 /
++227,657 / +98,000 / +54,000 blocks of margin, and workers still running are
+refused as short -- so a sweep in flight cannot be merged as if finished.
+
 ## Why the raw logs are gzipped
 
 Disk, and it is a hard limit rather than a tidiness preference. One
