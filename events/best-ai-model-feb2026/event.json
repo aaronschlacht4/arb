@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Best AI in Feb 2026?",
   "kalshi_yes_sub_title": "Claude",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI in Feb 2026? [Claude]. Polymarket: Will Anthropic have the best AI model at the end of February 2026?. Polymarket volume 3,765,478 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI in Feb 2026? [Claude]. Polymarket: Will Anthropic have the best AI model at the end of February 2026?. Polymarket volume 3,765,478 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1769698800,
+  "kalshi_close_ts": 1772290800,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

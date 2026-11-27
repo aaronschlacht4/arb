@@ -108,7 +108,10 @@ def main() -> None:
     rows = []
 
     # --- Kalshi ---
-    with ev.kalshi_clean_csv.open(encoding="utf-8") as f:
+    kalshi_path = ev.kalshi_clean_tape()
+    if kalshi_path is None:
+        raise SystemExit(f"No Kalshi clean tape for {ev.slug}.")
+    with kalshi_path.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             yes = float(r["yes_price"])
             rows.append({

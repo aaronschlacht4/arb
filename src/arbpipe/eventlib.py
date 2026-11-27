@@ -281,7 +281,38 @@ class Event:
     # --- clean tapes ---
     @property
     def kalshi_clean_csv(self):
+        """The API-sourced Kalshi tape, from `/historical/trades`.
+
+        Still the only tape the fetch/clean stages write, and still what the
+        validators reconcile, because it is what the endpoint served. It is
+        NOT automatically the tape the arbitrage uses -- see
+        `kalshi_clean_tape`.
+        """
         return self.clean_dir / f"kalshi_trades_{self.kalshi_ticker}.csv"
+
+    @property
+    def kalshi_report_clean_csv(self):
+        """Tape built from Kalshi's published trade reports (the S3 bucket)."""
+        return self.clean_dir / f"kalshi_report_trades_{self.kalshi_ticker}.csv"
+
+    def kalshi_clean_tape(self):
+        """The Kalshi tape to compute on. Report-sourced first, and why:
+
+          1. report  -- Kalshi's own published daily trade reports. Measured to
+                        contain trades `/historical/trades` omits (2024-10-31:
+                        1,307 trades / 873,599 contracts more for PRES-2024-DJT),
+                        corroborated by a second published file. It is a
+                        superset: every API trade appears in it too.
+          2. api     -- `/historical/trades`. Faithful to what the endpoint
+                        serves, and the only option for a market whose report
+                        days are not all cached.
+
+        Returns None if the event has neither.
+        """
+        for p in (self.kalshi_report_clean_csv, self.kalshi_clean_csv):
+            if p.exists():
+                return p
+        return None
 
     @property
     def poly_rpc_clean_csv(self):

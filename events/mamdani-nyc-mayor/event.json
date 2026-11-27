@@ -11,5 +11,9 @@
   "window_seconds": 300,
   "start_ts": 1750824000,
   "resolution": "YES",
-  "notes": "Reference outputs from Wendy's arbitrage.py live in reference/. Resolution YES = Mamdani won (2025-11-04)."
+  "notes": "Reference outputs from Wendy's arbitrage.py live in reference/. Resolution YES = Mamdani won (2025-11-04).",
+  "kalshi_open_ts": 1731178800,
+  "kalshi_close_ts": 1762485538,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

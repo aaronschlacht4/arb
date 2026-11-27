@@ -16,5 +16,9 @@
   "poly_raw_gzip": true,
   "kalshi_title": "Will Donald Trump or another Republican win the Presidency?",
   "kalshi_yes_sub_title": "Donald Trump",
-  "notes": "Data API v2 re-collection of presidential-2024, which was collected from the now-dead Goldsky subgraph. Same market, same window (whole ET days: start 2024-10-05 00:00 ET, end 2024-11-05 00:00 ET) so the Net is directly comparable to the subgraph-sourced $3,049,168. See notes/polymarket_v2_migration.md."
+  "notes": "Data API v2 re-collection of presidential-2024, which was collected from the now-dead Goldsky subgraph. Same market, same window (whole ET days: start 2024-10-05 00:00 ET, end 2024-11-05 00:00 ET) so the Net is directly comparable to the subgraph-sourced $3,049,168. See notes/polymarket_v2_migration.md.",
+  "kalshi_open_ts": 1728044100,
+  "kalshi_close_ts": 1737392628,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

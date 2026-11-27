@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Donald Trump visit China before May 14, 2026?",
   "kalshi_yes_sub_title": "Before May 14, 2026",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Donald Trump visit China before May 14, 2026? [Before May 14, 2026]. Polymarket: Will Trump visit China by May 15?. Polymarket volume 15,068,494 shares (Gamma). Both venues resolved YES. NOTE: 2026 window; likely UNSETTLED."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Donald Trump visit China before May 14, 2026? [Before May 14, 2026]. Polymarket: Will Trump visit China by May 15?. Polymarket volume 15,068,494 shares (Gamma). Both venues resolved YES. NOTE: 2026 window; likely UNSETTLED.",
+  "kalshi_open_ts": 1778360400,
+  "kalshi_close_ts": 1778682062,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

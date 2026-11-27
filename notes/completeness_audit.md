@@ -18,6 +18,15 @@ Kalshi pages **newest → oldest**. A fetch truncated at the OLD end therefore
 still has a matching newest trade and passes every one of those checks. There
 was no independent completeness test on the Kalshi side at all.
 
+> **CORRECTED 2026-11-27.** The claim below -- that Kalshi exposes no second
+> source -- was **wrong**, and the conclusion it supported ("If
+> `/historical/trades` itself omitted trades, no check available here would
+> reveal it") was wrong with it. Kalshi publishes every trade on the exchange
+> daily in a public S3 bucket, and that source shows
+> `/historical/trades` **does** omit trades. See
+> `kalshi_published_reports.md`. The two endpoints below are still dead ends;
+> the mistake was concluding from them that nothing else existed.
+
 Two things were tried as a second Kalshi source and **do not work**:
 
 - `/markets/trades?ticker=…` returns HTTP 200 with an **empty** trade list for
@@ -129,7 +138,10 @@ Honest limits of the above:
   stronger evidence than this audit provides for any other event.
 - `popvote-2024-biden` and `popvote-2024-kamala` are deliberate bounded slices
   with no Kalshi leg. Incompleteness is their design, not a defect.
-- The Kalshi re-walk proves our tape equals **what the endpoint serves**. If
-  `/historical/trades` itself omitted trades, no check available here would
-  reveal it, because Kalshi exposes no second source and no volume field for
-  settled markets.
+- The Kalshi re-walk proves our tape equals **what the endpoint serves** --
+  and that is all it proves. It does NOT prove the endpoint is complete.
+  **It is not:** Kalshi's published trade reports carry trades
+  `/historical/trades` never returns. This bullet originally went on to claim
+  no check could reveal that, "because Kalshi exposes no second source". That
+  was false. See `kalshi_published_reports.md` for the source, the method and
+  the measured shortfall.

@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Kevin Warsh be confirmed as chair of the Board of Governors of the Federal Reserve System before Jan 1, 2029?",
   "kalshi_yes_sub_title": "Kevin Warsh",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Kevin Warsh be confirmed as chair of the Board of Governors of the Federal Reserve System before Jan 1, 2029? [Kevin Warsh]. Polymarket: Will Kevin Warsh be confirmed as Fed Chair?. Polymarket volume 14,412,258 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Kevin Warsh be confirmed as chair of the Board of Governors of the Federal Reserve System before Jan 1, 2029? [Kevin Warsh]. Polymarket: Will Kevin Warsh be confirmed as Fed Chair?. Polymarket volume 14,412,258 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1772668800,
+  "kalshi_close_ts": 1778701221,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

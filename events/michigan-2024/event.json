@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will the Republican party win Michigan in the presidential election?",
   "kalshi_yes_sub_title": "Donald Trump",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Michigan in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Michigan Presidential Election?. Polymarket volume 8,427,215 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Michigan in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Michigan Presidential Election?. Polymarket volume 8,427,215 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1728303300,
+  "kalshi_close_ts": 1736191631,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Best AI at year end?",
   "kalshi_yes_sub_title": "Gemini",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI at year end? [Gemini]. Polymarket: Will Google have the top AI model on December 31?. Polymarket volume 4,201,493 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Best AI at year end? [Gemini]. Polymarket: Will Google have the top AI model on December 31?. Polymarket volume 4,201,493 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1730818800,
+  "kalshi_close_ts": 1767193200,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

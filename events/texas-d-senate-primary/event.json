@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will James Talarico be the Democratic nominee for the Senate in Texas?",
   "kalshi_yes_sub_title": "James Talarico",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will James Talarico be the Democratic nominee for the Senate in Texas? [James Talarico]. Polymarket: Will James Talarico be the Democratic nominee for Senate in Texas?. Polymarket volume 3,532,610 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will James Talarico be the Democratic nominee for the Senate in Texas? [James Talarico]. Polymarket: Will James Talarico be the Democratic nominee for Senate in Texas?. Polymarket volume 3,532,610 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1752594343,
+  "kalshi_close_ts": 1772638255,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

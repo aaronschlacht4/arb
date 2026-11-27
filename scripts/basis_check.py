@@ -53,10 +53,11 @@ def series(path, lo=None, hi=None):
 def run(slug):
     ev = load_event(slug)
     pc = ev.poly_clean_csv()
-    if pc is None or not ev.kalshi_clean_csv.exists():
+    kc = ev.kalshi_clean_tape()
+    if pc is None or kc is None:
         return None
     lo, hi = ev.start_ts, ev.end_ts
-    k = series(ev.kalshi_clean_csv, lo, hi)
+    k = series(kc, lo, hi)
     p = series(pc, lo, hi)
     days = sorted(set(k) & set(p))
     if not days:

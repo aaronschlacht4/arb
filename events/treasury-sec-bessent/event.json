@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Scott Bessent be confirmed as Secretary of the Treasury by Dec 31, 2026?",
   "kalshi_yes_sub_title": "Scott Bessent",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Scott Bessent be confirmed as Secretary of the Treasury by Dec 31, 2026? [Scott Bessent]. Polymarket: Will Trump nominate Scott Bessent for Treasury Secretary?. Polymarket volume 982,379 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Scott Bessent be confirmed as Secretary of the Treasury by Dec 31, 2026? [Scott Bessent]. Polymarket: Will Trump nominate Scott Bessent for Treasury Secretary?. Polymarket volume 982,379 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1730926800,
+  "kalshi_close_ts": 1738035166,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Ken Paxton be the Republican nominee for the Senate in Texas?",
   "kalshi_yes_sub_title": "Ken Paxton",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Ken Paxton be the Republican nominee for the Senate in Texas? [Ken Paxton]. Polymarket: Will Ken Paxton win the 2026 Texas Republican Primary?. Polymarket volume 5,465,464 shares (Gamma). Both venues resolved YES. NOTE: 2026 primary; likely UNSETTLED."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Ken Paxton be the Republican nominee for the Senate in Texas? [Ken Paxton]. Polymarket: Will Ken Paxton win the 2026 Texas Republican Primary?. Polymarket volume 5,465,464 shares (Gamma). Both venues resolved YES. NOTE: 2026 primary; likely UNSETTLED.",
+  "kalshi_open_ts": 1733324400,
+  "kalshi_close_ts": 1779844100,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

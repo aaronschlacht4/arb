@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Who will the next Pope be?",
   "kalshi_yes_sub_title": "Robert Prevost",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will the next Pope be? [Robert Prevost]. Polymarket: Will Robert Francis Prevost be the next pope?. Polymarket volume 1,415,174 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will the next Pope be? [Robert Prevost]. Polymarket: Will Robert Francis Prevost be the next pope?. Polymarket volume 1,415,174 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1745413207,
+  "kalshi_close_ts": 1746725199,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

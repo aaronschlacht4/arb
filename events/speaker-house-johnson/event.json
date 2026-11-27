@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Mike Johnson be Speaker of the House?",
   "kalshi_yes_sub_title": "Mike Johnson",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Mike Johnson be Speaker of the House? [Mike Johnson]. Polymarket: Will Mike Johnson be the first elected Speaker of the House for the 119th congress?. Polymarket volume 2,104,865 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Mike Johnson be Speaker of the House? [Mike Johnson]. Polymarket: Will Mike Johnson be the first elected Speaker of the House for the 119th congress?. Polymarket volume 2,104,865 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1729864800,
+  "kalshi_close_ts": 1738422018,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

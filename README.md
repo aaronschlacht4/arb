@@ -146,6 +146,8 @@ A machine-readable index of the last run lands at
 | `charts` | `arbpipe.report.charts` | -> `results/charts.html` + 3 PNGs |
 | `sync` | `arbpipe.report.sync` | cross-venue lead-lag / sync timing (diagnostic) |
 | `compare` | `arbpipe.verify.compare` | two events, same market pair, different sources |
+| `verify-kalshi-report` | `arbpipe.verify.kalshi_reporting` | Kalshi tapes vs Kalshi's **published** trade reports |
+| `build-kalshi-report` | `arbpipe.clean.kalshi_reporting` | Kalshi clean tape **from** those published reports |
 | `run` | `arbpipe.cli` | runs all of the above in order |
 
 Two more are not part of a run: `fetch-poly-rpc` / `clean-poly-rpc`
@@ -288,4 +290,23 @@ RPC-derived run to **0.024%** on Net, so the missing on-chain `logIndex` — whi
 only affects within-second consumption order — is immaterial.
 
 An Alchemy RPC path (`fetch_polymarket_rpc.py`) also exists and is the only source
-of a true `logIndex`; it needs `ALCHEMY_POLYGON_URL` in `.env`.
+of a true `logIndex`; it needs `ALCHEMY_POLYGON_URL` in `.env`. It must be an
+**archive-capable** endpoint: every market here is historical, and the free
+public Polygon endpoints either refuse archive requests outright or cap
+`eth_getLogs` at 50 blocks, which is unusable when the scan has to sweep
+millions of blocks. See `.env.example`.
+
+### Kalshi comes from the published reports, not the trading API
+
+`/historical/trades` **omits trades.** Measured: on 2024-10-31 it serves 9,509
+trades / 10,604,350 contracts for `PRES-2024-DJT`, while Kalshi's own published
+`trade_data_2024-10-31.json` carries 10,816 / 11,477,949 — corroborated to the
+contract by a second published file, `market_data`'s `daily_volume`. Our tapes
+matched the endpoint exactly, so the collection was faithful; the endpoint is
+short. Recovering those trades moved `presidential-2024`'s Net by **+$36,081**.
+
+So `kalshi-public-docs.s3.amazonaws.com/reporting/` is the source of record, and
+`ev.kalshi_clean_tape()` prefers a report-built tape over the API tape wherever
+one exists. The reports are a strict superset — across every event checked,
+zero trades appear in our API tapes that the reports do not list. Method, cost
+and limits: `notes/kalshi_published_reports.md`.

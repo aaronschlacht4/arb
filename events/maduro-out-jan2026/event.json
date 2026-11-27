@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Nicol\u00e1s Maduro leave office before 2026-02-01T15:00:00.000Z?",
   "kalshi_yes_sub_title": "Before Feb 2026",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Nicol\u00e1s Maduro leave office before 2026-02-01T15:00:00.000Z? [Before Feb 2026]. Polymarket: Maduro out by January 31, 2026?. Polymarket volume 10,966,929 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Nicol\u00e1s Maduro leave office before 2026-02-01T15:00:00.000Z? [Before Feb 2026]. Polymarket: Maduro out by January 31, 2026?. Polymarket volume 10,966,929 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1765465200,
+  "kalshi_close_ts": 1767489291,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

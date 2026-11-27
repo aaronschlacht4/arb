@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Wisconsin be the closest state in the Presidential election?",
   "kalshi_yes_sub_title": "Wisconsin",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Wisconsin be the closest state in the Presidential election? [Wisconsin]. Polymarket: Will Wisconsin be the closest state? . Polymarket volume 495,098 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Wisconsin be the closest state in the Presidential election? [Wisconsin]. Polymarket: Will Wisconsin be the closest state? . Polymarket volume 495,098 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1728303300,
+  "kalshi_close_ts": 1736190252,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

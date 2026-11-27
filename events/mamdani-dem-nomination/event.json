@@ -15,5 +15,9 @@
   "start_ts": 1735794000,
   "end_ts": 1750737600,
   "resolution": "YES",
-  "notes": "Mamdani market within the multi-candidate Dem-nomination event (neg-risk exchange). Kalshi ZM = Zohran Mamdani nomination."
+  "notes": "Mamdani market within the multi-candidate Dem-nomination event (neg-risk exchange). Kalshi ZM = Zohran Mamdani nomination.",
+  "kalshi_open_ts": 1731078000,
+  "kalshi_close_ts": 1751393389,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

@@ -46,3 +46,7 @@ events/presidential-*/results/kalshi_sorted_for_arb.csv
 # files it is checking against. The reference files ARE versioned (they are the
 # provenance for every Net here); the reproduction is derived, so it is not.
 events/*/reference/reproduced_*.csv
+
+# Cache of Kalshi published trade reports (verify.kalshi_reporting). Derived
+# from a public bucket and refetchable; small, but not provenance.
+cache/

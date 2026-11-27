@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Tulsi Gabbard be confirmed as Director of National Intelligence by Dec 31, 2026?",
   "kalshi_yes_sub_title": "Tulsi Gabbard",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Tulsi Gabbard be confirmed as Director of National Intelligence by Dec 31, 2026? [Tulsi Gabbard]. Polymarket: Tulsi Gabbard confirmed as Director of National Intelligence?. Polymarket volume 5,257,374 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Tulsi Gabbard be confirmed as Director of National Intelligence by Dec 31, 2026? [Tulsi Gabbard]. Polymarket: Tulsi Gabbard confirmed as Director of National Intelligence?. Polymarket volume 5,257,374 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1731596400,
+  "kalshi_close_ts": 1739402884,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

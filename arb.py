@@ -48,11 +48,15 @@ STAGES = {
     "clean-poly":      ("arbpipe.clean.polymarket_dataapi",
                         "raw -> clean/ (shared schema)"),
     "clean-poly-rpc":  ("arbpipe.clean.polymarket_rpc", "raw RPC -> clean/"),
+    "build-kalshi-report": ("arbpipe.clean.kalshi_reporting",
+                        "Kalshi clean tape from the PUBLISHED reports"),
 
     "validate":        ("arbpipe.verify.validate",
                         "check both tapes against independent ground truth"),
     "compare":         ("arbpipe.verify.compare",
                         "diff two collections of the SAME market pair"),
+    "verify-kalshi-report": ("arbpipe.verify.kalshi_reporting",
+                        "Kalshi tapes vs Kalshi's PUBLISHED trade reports"),
     "reference-match": ("arbpipe.verify.reference_matcher",
                         "reproduce the reference matcher, for provenance"),
 

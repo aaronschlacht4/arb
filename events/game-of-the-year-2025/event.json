@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "2025 Game of the Year?",
   "kalshi_yes_sub_title": "Clair Obscur: Expedition 33",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: 2025 Game of the Year? [Clair Obscur: Expedition 33]. Polymarket: Will Clair Obscur: Expedition 33 win Game of the Year at the 2025 Game Awards?. Polymarket volume 1,578,160 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: 2025 Game of the Year? [Clair Obscur: Expedition 33]. Polymarket: Will Clair Obscur: Expedition 33 win Game of the Year at the 2025 Game Awards?. Polymarket volume 1,578,160 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1745423259,
+  "kalshi_close_ts": 1765551849,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

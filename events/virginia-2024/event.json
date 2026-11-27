@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will the Democratic party win Virginia in the presidential election?",
   "kalshi_yes_sub_title": "Kamala Harris",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Democratic party win Virginia in the presidential election? [Kamala Harris]. Polymarket: Will a Democrat win Virginia Presidential Election?. Polymarket volume 4,684,337 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Democratic party win Virginia in the presidential election? [Kamala Harris]. Polymarket: Will a Democrat win Virginia Presidential Election?. Polymarket volume 4,684,337 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1728828000,
+  "kalshi_close_ts": 1736192690,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

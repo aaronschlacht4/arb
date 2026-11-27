@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will the Republican party win Iowa in the presidential election?",
   "kalshi_yes_sub_title": "Donald Trump",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Iowa in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Iowa Presidential Election?. Polymarket volume 3,302,883 shares (Gamma). Both venues resolved YES. NOTE: User's label says 'Margin of Victory' but both links are the WINNER market."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will the Republican party win Iowa in the presidential election? [Donald Trump]. Polymarket: Will a Republican win Iowa Presidential Election?. Polymarket volume 3,302,883 shares (Gamma). Both venues resolved YES. NOTE: User's label says 'Margin of Victory' but both links are the WINNER market.",
+  "kalshi_open_ts": 1728828000,
+  "kalshi_close_ts": 1736193396,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

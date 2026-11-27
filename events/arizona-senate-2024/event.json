@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Democratics win the Senate race in Arizona?",
   "kalshi_yes_sub_title": "Ruben Gallego",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Democratics win the Senate race in Arizona? [Ruben Gallego]. Polymarket: Will a Democrat win Arizona US Senate Election?. Polymarket volume 6,754,634 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Democratics win the Senate race in Arizona? [Ruben Gallego]. Polymarket: Will a Democrat win Arizona US Senate Election?. Polymarket volume 6,754,634 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1728303300,
+  "kalshi_close_ts": 1735935605,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will Liberal minority make up the next government of Canada?",
   "kalshi_yes_sub_title": "Liberal minority",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Liberal minority make up the next government of Canada? [Liberal minority]. Polymarket: Will the next Government of Canada be a Liberal minority?. Polymarket volume 4,811,448 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will Liberal minority make up the next government of Canada? [Liberal minority]. Polymarket: Will the next Government of Canada be a Liberal minority?. Polymarket volume 4,811,448 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1742247955,
+  "kalshi_close_ts": 1748363147,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

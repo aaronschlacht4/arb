@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Who will win the Nobel Peace Prize?",
   "kalshi_yes_sub_title": "Mar\u00eda Corina Machado",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will win the Nobel Peace Prize? [Mar\u00eda Corina Machado]. Polymarket: Will Mar\u00eda Corina Machado win the Nobel Peace Prize in 2025?. Polymarket volume 2,243,006 shares (Gamma). Both venues resolved YES. NOTE: Polymarket has bespoke precedence rules across a candidate list; Kalshi is a single name. Compare with care."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will win the Nobel Peace Prize? [Mar\u00eda Corina Machado]. Polymarket: Will Mar\u00eda Corina Machado win the Nobel Peace Prize in 2025?. Polymarket volume 2,243,006 shares (Gamma). Both venues resolved YES. NOTE: Polymarket has bespoke precedence rules across a candidate list; Kalshi is a single name. Compare with care.",
+  "kalshi_open_ts": 1757969422,
+  "kalshi_close_ts": 1760097238,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

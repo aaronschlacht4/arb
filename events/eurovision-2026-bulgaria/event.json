@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Eurovision Winner 2026",
   "kalshi_yes_sub_title": "Bulgaria",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Eurovision Winner 2026 [Bulgaria]. Polymarket: Will Bulgaria win Eurovision 2026?. Polymarket volume 6,729,770 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Eurovision Winner 2026 [Bulgaria]. Polymarket: Will Bulgaria win Eurovision 2026?. Polymarket volume 6,729,770 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1766588400,
+  "kalshi_close_ts": 1778973007,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

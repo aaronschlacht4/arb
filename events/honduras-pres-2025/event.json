@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Who will be elected President of Honduras in 2025?",
   "kalshi_yes_sub_title": "Nasry Asfura",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will be elected President of Honduras in 2025? [Nasry Asfura]. Polymarket: Will Nasry Juan Asfura Zablah win the 2025 Honduras presidential election?. Polymarket volume 7,902,410 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Who will be elected President of Honduras in 2025? [Nasry Asfura]. Polymarket: Will Nasry Juan Asfura Zablah win the 2025 Honduras presidential election?. Polymarket volume 7,902,410 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1743516000,
+  "kalshi_close_ts": 1766628853,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }

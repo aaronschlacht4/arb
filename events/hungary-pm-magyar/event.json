@@ -13,5 +13,9 @@
   "resolution": "YES",
   "kalshi_title": "Will P\u00e9ter Magyar become Prime Minister of Hungary following the 2026 Hungarian parliamentary election?",
   "kalshi_yes_sub_title": "P\u00e9ter Magyar",
-  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will P\u00e9ter Magyar become Prime Minister of Hungary following the 2026 Hungarian parliamentary election? [P\u00e9ter Magyar]. Polymarket: Will the next Prime Minister of Hungary be P\u00e9ter Magyar?. Polymarket volume 24,555,476 shares (Gamma). Both venues resolved YES."
+  "notes": "Auto-paired from events/_pairs.json. Kalshi: Will P\u00e9ter Magyar become Prime Minister of Hungary following the 2026 Hungarian parliamentary election? [P\u00e9ter Magyar]. Polymarket: Will the next Prime Minister of Hungary be P\u00e9ter Magyar?. Polymarket volume 24,555,476 shares (Gamma). Both venues resolved YES.",
+  "kalshi_open_ts": 1757599200,
+  "kalshi_close_ts": 1778349123,
+  "kalshi_status": "finalized",
+  "kalshi_result": "yes"
 }
