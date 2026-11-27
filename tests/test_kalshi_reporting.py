@@ -1,6 +1,7 @@
-"""Tests for the two things that actually broke while building this.
+"""Tests for the things that actually broke while building this.
 
-Both were real bugs, caught only because an independent source disagreed:
+Every one was a real bug, and each was caught only because an independent
+source disagreed -- never by reading the code:
 
   1. Kalshi stamps `create_ts` in New York local time WITH DST. A fixed -05:00
      offset mislabelled every summer day by an hour.
@@ -8,15 +9,28 @@ Both were real bugs, caught only because an independent source disagreed:
      after. A pattern assuming exactly one space after the colon, and a writer
      dumping the matched bytes verbatim, produced cache lines that were a bare
      "{" and crashed the comparison.
+  3. The reports TRUNCATE price to whole cents while the API carries the true
+     sub-cent price on fractional-contract markets. Matching on rounded cents
+     counted 1,694 rows on one event TWICE -- once as a new report row, once
+     as an API row the reports supposedly lacked.
+  4. Cache coverage is a property of a DAY, not of the cache. One global set
+     could only report the intersection over every day on disk, hiding a
+     ticker even for the days it WAS extracted for.
 """
 import json
+import pathlib
+import shutil
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from arbpipe.clean.kalshi_reporting import pick_row
+from arbpipe.verify import kalshi_reporting as kr
 from arbpipe.verify.kalshi_reporting import (build_pattern, ny_offset_seconds,
                                              report_day)
 
@@ -97,6 +111,80 @@ class TestRecordPattern(unittest.TestCase):
         got = self.rows(blob)
         self.assertEqual(len(got), 1)
         self.assertNotIn("NOTOURS-1", json.dumps(got))
+
+
+class PriceMatching(unittest.TestCase):
+    """The reports TRUNCATE price to whole cents; the API carries sub-cents.
+
+    A key that rounded failed to match 1,694 rows on
+    fed-chair-confirmed-warsh (API 0.959 against report 95) and then counted
+    each one twice -- once as a new report row, once as an API row the
+    reports did not list. These pin the resolution order.
+    """
+
+    @staticmethod
+    def row(px):
+        return {"yes_price": px, "trade_id": "api-" + px}
+
+    def test_truncated_cent_matches(self):
+        row, on_price = pick_row([self.row("0.959")], 95)
+        self.assertTrue(on_price)
+        self.assertEqual(row["trade_id"], "api-0.959")
+
+    def test_exact_cent_preferred_over_truncation(self):
+        """Two candidates in one bucket: 0.95 IS 95; 0.959 only truncates."""
+        bucket = [self.row("0.959"), self.row("0.95")]
+        row, on_price = pick_row(bucket, 95)
+        self.assertTrue(on_price)
+        self.assertEqual(row["trade_id"], "api-0.95")
+
+    def test_two_sub_cents_collapse_to_one_report_cent(self):
+        """0.906 and 0.908 both publish as 90 -- both must be matchable."""
+        bucket = [self.row("0.906"), self.row("0.908")]
+        first, ok1 = pick_row(bucket, 90)
+        bucket.remove(first)
+        second, ok2 = pick_row(bucket, 90)
+        self.assertTrue(ok1 and ok2)
+        self.assertEqual({first["trade_id"], second["trade_id"]},
+                         {"api-0.906", "api-0.908"})
+
+    def test_price_blind_fallback_is_flagged(self):
+        """A bucket whose price matches neither way is reported, not hidden."""
+        row, on_price = pick_row([self.row("0.40")], 95)
+        self.assertFalse(on_price)
+        self.assertEqual(row["trade_id"], "api-0.40")
+
+
+class PerDayManifest(unittest.TestCase):
+    """Coverage is a property of a DAY, not of the whole cache."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.patch = mock.patch.object(kr, "CACHE", pathlib.Path(self.tmp))
+        self.patch.start()
+
+    def tearDown(self):
+        self.patch.stop()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_unknown_day_covers_nothing(self):
+        """Silence must never read as coverage."""
+        kr.record_tickers(["2024-10-31"], {"A", "B"})
+        self.assertEqual(kr.cache_tickers(["2024-10-31", "2099-01-01"]), set())
+
+    def test_intersection_across_the_days_asked_about(self):
+        kr.record_tickers(["2024-10-30"], {"A", "B"})
+        kr.record_tickers(["2024-10-31"], {"B", "C"})
+        self.assertEqual(kr.cache_tickers(["2024-10-30", "2024-10-31"]), {"B"})
+
+    def test_a_days_own_coverage_is_not_lost_to_another_day(self):
+        """The whole point: one market's window can be topped up alone."""
+        kr.record_tickers(["2024-10-30"], {"A", "B"})
+        kr.record_tickers(["2024-10-31"], {"B"})
+        self.assertEqual(kr.cache_tickers(["2024-10-30"]), {"A", "B"})
+
+    def test_no_manifest_at_all_is_unknown_not_empty(self):
+        self.assertIsNone(kr.cache_tickers(["2024-10-31"]))
 
 
 if __name__ == "__main__":

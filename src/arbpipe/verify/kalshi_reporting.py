@@ -128,34 +128,75 @@ def all_tickers():
 MANIFEST = "_tickers.json"
 
 
-def cache_tickers():
-    """Tickers the cache was built for, or None if nothing is recorded."""
+def load_manifest():
+    """{day: {ticker, ...}} -- which tickers each cached day was extracted for.
+
+    PER DAY, not one global set. Days are cached by whichever pattern was
+    current when they were fetched, so coverage is a property of the day, not
+    of the cache. A global set can only ever report the intersection across
+    every day on disk, which makes one ticker added later invisible even for
+    the days it WAS extracted for -- and re-extracting the whole cache to fix
+    that would mean streaming the expensive tiers again. Per-day lets a single
+    market's own window be topped up.
+
+    A legacy manifest (a flat list) is read as applying to every day then on
+    disk, which is exactly what it meant.
+    """
     p = CACHE / MANIFEST
     if not p.exists():
         return None
-    return set(json.loads(p.read_text(encoding="utf-8")))
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        days = [q.name[len("trade_"):-len(".jsonl.gz")]
+                for q in CACHE.glob("trade_*.jsonl.gz")]
+        return {d: set(raw) for d in days}
+    return {d: set(v) for d, v in raw.items()}
 
 
-def record_tickers(tickers):
-    """Record coverage CONSERVATIVELY: the INTERSECTION, not the union.
+def cache_tickers(days=None):
+    """Tickers covered across EVERY one of `days` (the intersection).
 
-    Days are cached by whichever pattern was current when they were fetched.
-    A ticker added to the project later is therefore absent from every day
-    already on disk -- so unioning it in would claim a coverage the cache does
-    not have, and the builder would read its silence as "never traded". Only
-    a ticker present in every pattern so far is claimed.
+    None if nothing is recorded at all. A day with no manifest entry covers
+    nothing, so it empties the intersection -- silence must never read as
+    coverage. With no `days`, answers for the whole cache.
     """
+    man = load_manifest()
+    if man is None:
+        return None
+    if days is None:
+        days = list(man)
+    if not days:
+        return set()
+    out = None
+    for d in days:
+        have = man.get(d, set())
+        out = have if out is None else (out & have)
+    return out or set()
+
+
+def record_tickers(days, tickers):
+    """Record which tickers these freshly fetched days were extracted for."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    tickers = set(tickers)
-    have = cache_tickers()
-    keep = tickers if have is None else (have & tickers)
-    dropped = sorted(tickers - keep)
+    man = load_manifest() or {}
+    for d in days:
+        man[d] = sorted(set(tickers))
     (CACHE / MANIFEST).write_text(
-        json.dumps(sorted(keep), indent=2), encoding="utf-8")
-    if dropped:
-        log(f"  NOTE {len(dropped)} ticker(s) are not covered by the days "
-            f"already cached and are not claimed: {', '.join(dropped)}")
-        log("       delete cache/kalshi_reporting/ to re-extract for them")
+        json.dumps({d: sorted(v) for d, v in sorted(man.items())}, indent=1),
+        encoding="utf-8")
+
+
+def report_uncovered(days, tickers):
+    """Say which of `tickers` the cached `days` cannot speak for."""
+    have = cache_tickers([d for d in days if cache_path(d).exists()])
+    if have is None:
+        return
+    gap = sorted(set(tickers) - have)
+    if gap:
+        log(f"  NOTE {len(gap)} ticker(s) are not covered by every day "
+            f"already cached and are not claimed: {', '.join(gap)}")
+        log("       re-fetch those days (delete their cache files) to cover "
+            "them; the manifest is per day, so only that market's window "
+            "need be re-streamed")
 
 
 def events_with_kalshi(slugs=None):
@@ -378,12 +419,18 @@ def main():
         todo = [d for d in want if not cache_path(d).exists()]
         print(f"{len(want) - len(todo)} already cached, fetching {len(todo)}")
         pattern = build_pattern(tickers)
-        record_tickers(tickers)
+        report_uncovered(want, tickers)
         t0 = time.time()
         done = tot_b = tot_k = 0
+        fetched = []
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             for day, kept, nb in pool.map(lambda d: fetch_day(d, pattern), todo):
                 done += 1
+                if kept >= 0:
+                    # recorded only once the day's file is on disk, so an
+                    # interrupted run never claims coverage it does not have
+                    fetched.append(day)
+                    record_tickers([day], tickers)
                 tot_b += nb
                 tot_k += max(kept, 0)
                 if done % 10 == 0 or done == len(todo):

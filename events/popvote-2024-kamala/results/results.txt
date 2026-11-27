@@ -1,0 +1,13 @@
+Poly tokens: 0.0
+Poly expense: 0.0
+Poly payback: 0.0
+Poly earnings: 0.0
+Poly net: 0.0
+
+Kalshi tokens: 0.0
+Kalshi expense: 0.0
+Kalshi payback: 0.0
+Kalshi earnings: 0.0
+Kalshi net: 0.0
+
+Net: 0.0

@@ -103,7 +103,12 @@ def grade(slug, flags):
     b = analyse(slug)
     reasons, caution, severe = [], [], []
 
-    if report_tape.exists():
+    if report_tape.exists() and not n_api:
+        # No API tape to compare against, so none of this was "recovered"
+        # from an omission -- the whole leg comes from the reports.
+        reasons.append(f"Kalshi entirely from the published reports "
+                       f"({n_report:,} trades; no API tape to compare)")
+    elif report_tape.exists():
         recovered = n_report - n_api
         if recovered > 0:
             reasons.append(f"Kalshi from published reports "
@@ -124,7 +129,14 @@ def grade(slug, flags):
         reasons.append(f"Polymarket from {poly_src}, reconciled against Gamma "
                        f"and independently re-walked")
 
-    if b is None:
+    if b is None and net == 0:
+        # Not an ungraded result: a MEASURED one. The two legs were merged
+        # and matched and produced zero pairs, so the venues provably never
+        # traded the same question at the same time. Grading that CAUTION
+        # would imply a doubt that the run has already resolved.
+        reasons.append("the two legs provably do not overlap in time: merged "
+                       "and matched, zero pairs, Net 0")
+    elif b is None:
         caution.append("no overlapping days to measure basis on")
     else:
         if b["days"] < THIN_OVERLAP:
@@ -145,11 +157,20 @@ def grade(slug, flags):
     if slug in flags:
         severe.append(f"contract mismatch: {flags[slug]}")
 
-    g = "UNRELIABLE" if severe else ("CAUTION" if caution else "SOLID")
+    if severe:
+        g = "UNRELIABLE"
+    elif caution:
+        g = "CAUTION"
+    elif b is None:
+        g = "NO OVERLAP"
+    else:
+        g = "SOLID"
     return {"slug": slug, "grade": g, "net": net,
             "kalshi_source": "published reports" if report_tape.exists() else "api",
             "kalshi_trades": n_report or n_api,
-            "kalshi_recovered": max(n_report - n_api, 0) if report_tape.exists() else 0,
+            "kalshi_recovered": (max(n_report - n_api, 0)
+                                 if report_tape.exists() and n_api else 0),
+            "kalshi_api_tape": bool(n_api),
             "poly_source": poly_src,
             "overlap_days": None if b is None else b["days"],
             "worst_liquid_gap": None if b is None else round(b["worst_gap_liquid"], 4),
@@ -167,7 +188,8 @@ def main():
         p.parent.name for p in EVENTS_DIR.glob("*/event.json"))
     flags = catalog_flags()
     rows = [r for r in (grade(s, flags) for s in slugs) if r]
-    order = {"SOLID": 0, "CAUTION": 1, "UNRELIABLE": 2}
+    order = {"SOLID": 0, "NO OVERLAP": 1, "CAUTION": 2,
+             "UNRELIABLE": 3}
     rows.sort(key=lambda r: (order[r["grade"]], -abs(r["net"])))
 
     hdr = (f"{'event':<28}{'grade':<11}{'Net':>15}  {'kalshi source':<26}"
@@ -183,7 +205,7 @@ def main():
 
     by = {g: [r for r in rows if r["grade"] == g] for g in order}
     print()
-    for g in ("SOLID", "CAUTION", "UNRELIABLE"):
+    for g in order:
         tot = sum(r["net"] for r in by[g])
         print(f"{g:<12} {len(by[g]):>3} events   Net {tot:>16,.2f}")
     print("\n(Net totals double-count any market pair collected twice, e.g. "
@@ -205,7 +227,9 @@ def main():
                  "no liquid day shows a material cross-venue gap; **CAUTION** "
                  "means something is unverified or a mild basis is present; "
                  "**UNRELIABLE** means the Net should not be read as an "
-                 "arbitrage estimate.", "",
+                 "arbitrage estimate; **NO OVERLAP** means the two legs were "
+                 "matched and produced zero pairs, so there is no arbitrage "
+                 "to estimate rather than an unverified one.", "",
                  "| event | grade | Net | Kalshi source | Polymarket | overlap days | worst liquid gap |",
                  "|---|---|---|---|---|---|---|"]
         for r in rows:

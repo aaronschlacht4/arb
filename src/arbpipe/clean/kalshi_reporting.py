@@ -18,8 +18,8 @@ WHAT THE REPORTS DO NOT CARRY: no `trade_id`, and no taker side. Both are
 handled rather than papered over:
 
   * trade ids   -- a report row that MATCHES an API row on
-                   (timestamp, contracts, price) inherits that row's real
-                   trade_id and its outcome/side. Only genuinely new rows get
+                   (timestamp, contracts) inherits that row's real trade_id,
+                   its outcome/side and its finer price. Only new rows get
                    a synthetic `report:<ticker>:<epoch>:<n>` id. The merge
                    sorts on (timestamp, id), so reusing real ids keeps the
                    ordering of existing trades intact and leaves any change in
@@ -62,16 +62,40 @@ except Exception:
 
 
 def read_api_tape(path):
-    """{(ts, qty, price_cents): [row, ...]} from the API-sourced clean tape."""
+    """{(ts, qty): [row, ...]} from the API-sourced clean tape.
+
+    KEYED ON (timestamp, contracts) AND NOT ON PRICE, deliberately. The
+    published reports carry `price` as an INTEGER CENT, TRUNCATED, while the
+    API carries the true sub-cent price on markets that trade fractional
+    contracts -- API 0.959 against report 95, and API 0.906 and 0.908 both
+    against report 90. An earlier key that included rounded cents failed to
+    match 1,694 such rows on fed-chair-confirmed-warsh and then counted each
+    one TWICE: once as a new report row, once as an API row the reports did
+    not list. (timestamp, contracts) is exact on every event we hold -- the
+    verifier's level-2 comparison shows zero one-sided rows wherever level 3
+    shows thousands -- so it is the key, and price only picks which row inside
+    a bucket.
+    """
     idx = defaultdict(list)
     if not path.exists():
         return idx
     with path.open(encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
-            key = (int(r["unix_ts"]), float(r["quantity"]),
-                   round(float(r["yes_price"]) * 100))
-            idx[key].append(r)
+            idx[(int(r["unix_ts"]), float(r["quantity"]))].append(r)
     return idx
+
+
+def pick_row(bucket, px):
+    """The API row in this (ts, qty) bucket that the report row refers to.
+
+    Exact cents first, then the report's own truncation, then any row. The
+    API price is the finer of the two and is what the returned row keeps.
+    """
+    for test in (lambda v: round(v * 100) == px, lambda v: int(v * 100) == px):
+        for r in bucket:
+            if test(float(r["yes_price"])):
+                return r, True
+    return bucket[0], False
 
 
 def read_reports(ticker, days):
@@ -110,7 +134,9 @@ def build(slug, dry_run=False):
                 "n_report": len(rep), "n_api": 0, "n_added": 0,
                 "window_from_tape": derived}
 
-    covered = cache_tickers()
+    # Coverage is asked of THIS MARKET'S OWN DAYS, not of the whole cache:
+    # a ticker missing from days this market never traded in is irrelevant.
+    covered = cache_tickers(days)
     if covered is not None and ev.kalshi_ticker not in covered:
         # "no rows" here would mean "never extracted", not "never traded"
         return {"slug": slug, "status": "TICKER NOT IN CACHE",
@@ -124,11 +150,15 @@ def build(slug, dry_run=False):
                 "n_report": 0, "n_api": 0, "n_added": 0,
                 "window_from_tape": derived}
 
-    rows, added, per_ts = [], 0, defaultdict(int)
+    rows, added, per_ts, loose = [], 0, defaultdict(int), 0
     for ts, qty, px in sorted(rep):
-        bucket = api.get((ts, qty, px))
+        bucket = api.get((ts, qty))
         if bucket:
-            rows.append(bucket.pop())          # inherit the real trade_id
+            row, on_price = pick_row(bucket, px)
+            if not on_price:
+                loose += 1                     # matched on (ts, qty) alone
+            bucket.remove(row)
+            rows.append(row)                   # inherit the real trade_id
             continue
         per_ts[ts] += 1
         added += 1
@@ -162,7 +192,8 @@ def build(slug, dry_run=False):
             w.writerows(rows)
     return {"slug": slug, "status": "ok", "days": len(days),
             "n_report": len(rep), "n_api": n_api, "n_added": added,
-            "n_api_only": len(leftover), "n_out": len(rows),
+            "n_api_only": len(leftover), "n_loose": loose, "n_out": len(rows),
+            "no_api_tape": n_api == 0,
             "contracts": sum(float(r["quantity"]) for r in rows),
             "window_from_tape": derived, "path": str(out)}
 
@@ -206,8 +237,25 @@ def main():
         print(f"{r['slug']:<28}{r['n_report']:>9,}{r['n_api']:>9,}"
               f"{r['n_added']:>8,}{r['n_api_only']:>10,}{r['n_out']:>9,}  ok")
     print(f"\n{built}/{len(res)} report-sourced tapes written")
-    tot_add = sum(r.get("n_added", 0) for r in res if r["status"] == "ok")
-    print(f"trades recovered that the trading API never served: {tot_add:,}")
+    # Two different things, kept apart. A market we DID fetch from the API,
+    # where the reports hold more, is an API omission. A market we never
+    # fetched from the API at all has nothing to be omitted from -- counting
+    # its whole tape as "recovered" would inflate the finding.
+    oks = [r for r in res if r["status"] == "ok"]
+    tot_add = sum(r.get("n_added", 0) for r in oks if not r.get("no_api_tape"))
+    print(f"trades recovered that the trading API served short: {tot_add:,}")
+    fresh = [r for r in oks if r.get("no_api_tape") and r["n_added"]]
+    if fresh:
+        n = sum(r["n_added"] for r in fresh)
+        print(f"trades for {len(fresh)} market(s) with no API tape to compare "
+              f"against, sourced entirely from the reports: {n:,}  "
+              f"({', '.join(r['slug'] for r in fresh)})")
+    tot_loose = sum(r.get("n_loose", 0) for r in res if r["status"] == "ok")
+    if tot_loose:
+        print(f"matched on (timestamp, contracts) with a cent-price "
+              f"difference: {tot_loose:,}  "
+              f"(the reports truncate price to whole cents; the API price is "
+              f"kept)")
 
 
 if __name__ == "__main__":

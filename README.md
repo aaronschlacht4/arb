@@ -303,10 +303,18 @@ trades / 10,604,350 contracts for `PRES-2024-DJT`, while Kalshi's own published
 `trade_data_2024-10-31.json` carries 10,816 / 11,477,949 — corroborated to the
 contract by a second published file, `market_data`'s `daily_volume`. Our tapes
 matched the endpoint exactly, so the collection was faithful; the endpoint is
-short. Recovering those trades moved `presidential-2024`'s Net by **+$36,081**.
+short. Recovering those trades moved `presidential-2024`'s Net by **+$36,081**;
+**4,259 trades** across 17 events in total.
 
-So `kalshi-public-docs.s3.amazonaws.com/reporting/` is the source of record, and
-`ev.kalshi_clean_tape()` prefers a report-built tape over the API tape wherever
-one exists. The reports are a strict superset — across every event checked,
-zero trades appear in our API tapes that the reports do not list. Method, cost
-and limits: `notes/kalshi_published_reports.md`.
+**Neither source is a superset.** The reports drop the final local hour of each
+autumn DST day — the day is 25 hours long and the report covers 24 from
+midnight EDT — which cost 201 trades on `mamdani-nyc-mayor` on 2025-11-02. So
+the tape is the **union**: report rows first, plus any API row the reports do
+not list, kept rather than discarded. A trade only one source has is a finding,
+not noise.
+
+`kalshi-public-docs.s3.amazonaws.com/reporting/` is therefore the source of
+record, and `ev.kalshi_clean_tape()` prefers a report-built tape over the API
+tape wherever one exists. All **38** events now have one. Method, cost, limits,
+and the bug this found in the builder itself:
+`notes/kalshi_published_reports.md`.

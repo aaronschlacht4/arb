@@ -6,6 +6,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 288801,
     "kalshi_recovered": 1307,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 32,
     "worst_liquid_gap": 0.043,
@@ -24,6 +25,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 288801,
     "kalshi_recovered": 1307,
+    "kalshi_api_tape": true,
     "poly_source": "subgraph",
     "overlap_days": 32,
     "worst_liquid_gap": 0.0429,
@@ -42,6 +44,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 214967,
     "kalshi_recovered": 1006,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 32,
     "worst_liquid_gap": 0.0502,
@@ -60,6 +63,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 37583,
     "kalshi_recovered": 103,
+    "kalshi_api_tape": true,
     "poly_source": "subgraph",
     "overlap_days": 36,
     "worst_liquid_gap": 0.0657,
@@ -78,6 +82,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 37583,
     "kalshi_recovered": 103,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 36,
     "worst_liquid_gap": 0.0662,
@@ -96,6 +101,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 57838,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 134,
     "worst_liquid_gap": 0.037,
@@ -108,12 +114,32 @@
     "severe": []
   },
   {
+    "slug": "maduro-out-jan2026",
+    "grade": "SOLID",
+    "net": 101383.06699999911,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 9431,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
+    "poly_source": "dataapi",
+    "overlap_days": 23,
+    "worst_liquid_gap": 0.1127,
+    "established": [
+      "Kalshi matches the published reports exactly",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "no liquid day exceeds 0.12 (worst 0.113)"
+    ],
+    "caution": [],
+    "severe": []
+  },
+  {
     "slug": "pennsylvania-2024",
     "grade": "SOLID",
     "net": 81852.12599999411,
     "kalshi_source": "published reports",
     "kalshi_trades": 25645,
     "kalshi_recovered": 93,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 31,
     "worst_liquid_gap": 0.0527,
@@ -132,6 +158,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 4281,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 51,
     "worst_liquid_gap": 0.0785,
@@ -150,6 +177,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 14722,
     "kalshi_recovered": 51,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 32,
     "worst_liquid_gap": 0.0991,
@@ -168,6 +196,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 10774,
     "kalshi_recovered": 21,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 37,
     "worst_liquid_gap": 0.0611,
@@ -186,6 +215,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 11028,
     "kalshi_recovered": 2,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 22,
     "worst_liquid_gap": 0.035,
@@ -204,6 +234,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 14973,
     "kalshi_recovered": 44,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 34,
     "worst_liquid_gap": 0.0758,
@@ -216,12 +247,32 @@
     "severe": []
   },
   {
+    "slug": "texas-r-senate-primary",
+    "grade": "SOLID",
+    "net": 51650.54700000299,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 57647,
+    "kalshi_recovered": 14,
+    "kalshi_api_tape": true,
+    "poly_source": "dataapi",
+    "overlap_days": 282,
+    "worst_liquid_gap": 0.108,
+    "established": [
+      "Kalshi from published reports (+14 trades the API omits)",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
+    ],
+    "caution": [],
+    "severe": []
+  },
+  {
     "slug": "georgia-2024",
     "grade": "SOLID",
     "net": 47705.147999995854,
     "kalshi_source": "published reports",
     "kalshi_trades": 14325,
     "kalshi_recovered": 50,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 32,
     "worst_liquid_gap": 0.0634,
@@ -240,6 +291,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 19370,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 90,
     "worst_liquid_gap": 0.0874,
@@ -258,6 +310,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 15007,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 48,
     "worst_liquid_gap": 0.0524,
@@ -276,6 +329,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 5697,
     "kalshi_recovered": 32,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 25,
     "worst_liquid_gap": 0.0335,
@@ -294,6 +348,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 20177,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 136,
     "worst_liquid_gap": 0.0302,
@@ -306,12 +361,32 @@
     "severe": []
   },
   {
+    "slug": "us-recession-2025",
+    "grade": "SOLID",
+    "net": 25938.254999998084,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 16432,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
+    "poly_source": "dataapi",
+    "overlap_days": 357,
+    "worst_liquid_gap": 0.081,
+    "established": [
+      "Kalshi matches the published reports exactly",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "no liquid day exceeds 0.12 (worst 0.081)"
+    ],
+    "caution": [],
+    "severe": []
+  },
+  {
     "slug": "wisconsin-2024",
     "grade": "SOLID",
     "net": 23412.801000000094,
     "kalshi_source": "published reports",
     "kalshi_trades": 10823,
     "kalshi_recovered": 65,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 32,
     "worst_liquid_gap": 0.0404,
@@ -324,12 +399,32 @@
     "severe": []
   },
   {
+    "slug": "texas-d-senate-primary",
+    "grade": "SOLID",
+    "net": 18971.031000001123,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 27343,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
+    "poly_source": "dataapi",
+    "overlap_days": 96,
+    "worst_liquid_gap": 0.0445,
+    "established": [
+      "Kalshi matches the published reports exactly",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
+    ],
+    "caution": [],
+    "severe": []
+  },
+  {
     "slug": "wisconsin-closest",
     "grade": "SOLID",
     "net": 18498.0390000001,
     "kalshi_source": "published reports",
     "kalshi_trades": 16723,
     "kalshi_recovered": 36,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 70,
     "worst_liquid_gap": 0.102,
@@ -342,12 +437,32 @@
     "severe": []
   },
   {
+    "slug": "hungary-pm-magyar",
+    "grade": "SOLID",
+    "net": 12992.587999998766,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 5101,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
+    "poly_source": "dataapi",
+    "overlap_days": 157,
+    "worst_liquid_gap": 0.061,
+    "established": [
+      "Kalshi matches the published reports exactly",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "no liquid day exceeds 0.12 (worst 0.061)"
+    ],
+    "caution": [],
+    "severe": []
+  },
+  {
     "slug": "speaker-house-johnson",
     "grade": "SOLID",
     "net": 12666.740999999834,
     "kalshi_source": "published reports",
     "kalshi_trades": 6442,
     "kalshi_recovered": 3,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 59,
     "worst_liquid_gap": 0.0831,
@@ -366,6 +481,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 8333,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 45,
     "worst_liquid_gap": 0.0647,
@@ -378,22 +494,60 @@
     "severe": []
   },
   {
-    "slug": "maduro-out-jan2026",
-    "grade": "CAUTION",
-    "net": 101383.06699999911,
-    "kalshi_source": "api",
-    "kalshi_trades": 9431,
+    "slug": "fed-chair-confirmed-warsh",
+    "grade": "SOLID",
+    "net": 2725.7239999999656,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 3627,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
-    "overlap_days": 23,
-    "worst_liquid_gap": 0.1127,
+    "overlap_days": 70,
+    "worst_liquid_gap": 0.0195,
     "established": [
+      "Kalshi matches the published reports exactly",
       "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "no liquid day exceeds 0.12 (worst 0.113)"
+      "no liquid day exceeds 0.12 (worst 0.020)"
     ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
+    "caution": [],
+    "severe": []
+  },
+  {
+    "slug": "popvote-2024-biden",
+    "grade": "NO OVERLAP",
+    "net": 0.0,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 42839,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": false,
+    "poly_source": "subgraph",
+    "overlap_days": null,
+    "worst_liquid_gap": null,
+    "established": [
+      "Kalshi entirely from the published reports (42,839 trades; no API tape to compare)",
+      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "the two legs provably do not overlap in time: merged and matched, zero pairs, Net 0"
     ],
+    "caution": [],
+    "severe": []
+  },
+  {
+    "slug": "popvote-2024-kamala",
+    "grade": "NO OVERLAP",
+    "net": 0.0,
+    "kalshi_source": "published reports",
+    "kalshi_trades": 42839,
+    "kalshi_recovered": 0,
+    "kalshi_api_tape": false,
+    "poly_source": "subgraph",
+    "overlap_days": null,
+    "worst_liquid_gap": null,
+    "established": [
+      "Kalshi entirely from the published reports (42,839 trades; no API tape to compare)",
+      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "the two legs provably do not overlap in time: merged and matched, zero pairs, Net 0"
+    ],
+    "caution": [],
     "severe": []
   },
   {
@@ -403,6 +557,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 13117,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 103,
     "worst_liquid_gap": 0.1427,
@@ -416,39 +571,21 @@
     "severe": []
   },
   {
-    "slug": "texas-r-senate-primary",
-    "grade": "CAUTION",
-    "net": 51648.89300000298,
-    "kalshi_source": "api",
-    "kalshi_trades": 57633,
-    "kalshi_recovered": 0,
-    "poly_source": "dataapi",
-    "overlap_days": 282,
-    "worst_liquid_gap": 0.108,
-    "established": [
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
-    ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
-    "severe": []
-  },
-  {
     "slug": "eurovision-2026-bulgaria",
     "grade": "CAUTION",
     "net": 33064.96199999959,
-    "kalshi_source": "api",
+    "kalshi_source": "published reports",
     "kalshi_trades": 2719,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 44,
     "worst_liquid_gap": 0.1443,
     "established": [
+      "Kalshi matches the published reports exactly",
       "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
     ],
     "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits",
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.144)"
     ],
     "severe": []
@@ -460,6 +597,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 29863,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 255,
     "worst_liquid_gap": 0.1404,
@@ -473,31 +611,13 @@
     "severe": []
   },
   {
-    "slug": "us-recession-2025",
-    "grade": "CAUTION",
-    "net": 25938.254999998084,
-    "kalshi_source": "api",
-    "kalshi_trades": 16432,
-    "kalshi_recovered": 0,
-    "poly_source": "dataapi",
-    "overlap_days": 357,
-    "worst_liquid_gap": 0.081,
-    "established": [
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "no liquid day exceeds 0.12 (worst 0.081)"
-    ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
-    "severe": []
-  },
-  {
     "slug": "next-pope-2025",
     "grade": "CAUTION",
     "net": 23437.44599999998,
     "kalshi_source": "published reports",
     "kalshi_trades": 416,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 16,
     "worst_liquid_gap": 0.1233,
@@ -514,17 +634,18 @@
     "slug": "best-ai-model-feb2026",
     "grade": "CAUTION",
     "net": 21971.74900000022,
-    "kalshi_source": "api",
+    "kalshi_source": "published reports",
     "kalshi_trades": 5923,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 31,
     "worst_liquid_gap": 0.2204,
     "established": [
+      "Kalshi matches the published reports exactly",
       "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
     ],
     "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits",
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.220)"
     ],
     "severe": []
@@ -536,6 +657,7 @@
     "kalshi_source": "published reports",
     "kalshi_trades": 7551,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 18,
     "worst_liquid_gap": 0.1998,
@@ -549,50 +671,13 @@
     "severe": []
   },
   {
-    "slug": "texas-d-senate-primary",
-    "grade": "CAUTION",
-    "net": 18971.031000001123,
-    "kalshi_source": "api",
-    "kalshi_trades": 27343,
-    "kalshi_recovered": 0,
-    "poly_source": "dataapi",
-    "overlap_days": 96,
-    "worst_liquid_gap": 0.0445,
-    "established": [
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
-    ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
-    "severe": []
-  },
-  {
-    "slug": "hungary-pm-magyar",
-    "grade": "CAUTION",
-    "net": 12992.587999998766,
-    "kalshi_source": "api",
-    "kalshi_trades": 5101,
-    "kalshi_recovered": 0,
-    "poly_source": "dataapi",
-    "overlap_days": 157,
-    "worst_liquid_gap": 0.061,
-    "established": [
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "no liquid day exceeds 0.12 (worst 0.061)"
-    ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
-    "severe": []
-  },
-  {
     "slug": "tipping-point-2024",
     "grade": "CAUTION",
     "net": 12517.429000000011,
     "kalshi_source": "published reports",
     "kalshi_trades": 6901,
     "kalshi_recovered": 22,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 71,
     "worst_liquid_gap": 0.122,
@@ -606,31 +691,13 @@
     "severe": []
   },
   {
-    "slug": "fed-chair-confirmed-warsh",
-    "grade": "CAUTION",
-    "net": 2725.7239999999656,
-    "kalshi_source": "api",
-    "kalshi_trades": 3627,
-    "kalshi_recovered": 0,
-    "poly_source": "dataapi",
-    "overlap_days": 70,
-    "worst_liquid_gap": 0.0195,
-    "established": [
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
-      "no liquid day exceeds 0.12 (worst 0.020)"
-    ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
-    "severe": []
-  },
-  {
     "slug": "nobel-peace-2025",
     "grade": "UNRELIABLE",
     "net": 21248.18299999997,
     "kalshi_source": "published reports",
     "kalshi_trades": 1790,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 4,
     "worst_liquid_gap": 0.1148,
@@ -648,18 +715,18 @@
     "slug": "trump-visit-china",
     "grade": "UNRELIABLE",
     "net": 9135.80700000003,
-    "kalshi_source": "api",
+    "kalshi_source": "published reports",
     "kalshi_trades": 1671,
     "kalshi_recovered": 0,
+    "kalshi_api_tape": true,
     "poly_source": "dataapi",
     "overlap_days": 5,
     "worst_liquid_gap": 0.3573,
     "established": [
+      "Kalshi matches the published reports exactly",
       "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
     ],
-    "caution": [
-      "Kalshi is API-only; not checked against the published reports, which are known to contain trades the API omits"
-    ],
+    "caution": [],
     "severe": [
       "only 5 overlapping days, so those days dominate the whole result",
       "2 liquid day(s) with a cross-venue gap over 0.12 (worst 0.357)"
