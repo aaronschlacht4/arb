@@ -187,5 +187,51 @@ class PerDayManifest(unittest.TestCase):
         self.assertIsNone(kr.cache_tickers(["2024-10-31"]))
 
 
+ROOT = Path(__file__).resolve().parents[1]
+_SAMPLE = "next-pope-2025"
+_HAS_CACHE = (ROOT / "cache" / "kalshi_reporting" / "_tickers.json").exists()
+
+
+@unittest.skipUnless(_HAS_CACHE, "needs the report cache (arb.py "
+                                 "verify-kalshi-report)")
+class ReadBackCheckActuallyBites(unittest.TestCase):
+    """The builder re-reads its own output; prove that check can FAIL.
+
+    Comparing the in-memory row list to the structures it was built from is a
+    tautology, so the builder re-reads the CSV off disk instead. A check that
+    cannot fail is decoration, so this tampers with the writer and insists the
+    check notices -- both a lost row and a duplicated one.
+    """
+
+    def setUp(self):
+        from arbpipe.eventlib import load_event
+        self.tape = load_event(_SAMPLE).kalshi_report_clean_csv
+        if not self.tape.exists():
+            self.skipTest("no report tape for " + _SAMPLE)
+        self.backup = self.tape.read_bytes()
+
+    def tearDown(self):
+        self.tape.write_bytes(self.backup)
+
+    def build_with_writer(self, fn):
+        import csv as _csv
+        from arbpipe.clean import kalshi_reporting as builder
+        real = _csv.DictWriter.writerows
+        with mock.patch.object(_csv.DictWriter, "writerows",
+                               lambda self, rows: real(self, fn(list(rows)))):
+            return builder.build(_SAMPLE)
+
+    def test_a_lost_row_is_caught(self):
+        self.assertIs(self.build_with_writer(lambda r: r[:-1])["verified"],
+                      False)
+
+    def test_a_duplicated_row_is_caught(self):
+        self.assertIs(self.build_with_writer(lambda r: r + r[:1])["verified"],
+                      False)
+
+    def test_an_untampered_write_verifies(self):
+        self.assertIs(self.build_with_writer(lambda r: r)["verified"], True)
+
+
 if __name__ == "__main__":
     unittest.main()

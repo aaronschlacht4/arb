@@ -174,6 +174,19 @@ This is the second time a comparison designed to catch an external defect
 caught an internal one instead, and both times the diagnostic that mattered
 was having **more than one level of agreement** to look at.
 
+### The builder checks its own output
+
+`build-kalshi-report` re-reads each CSV it just wrote and compares it, as a
+multiset on (timestamp, contracts), against every published report row plus
+every API row the reports do not list. Comparing the in-memory row list to the
+structures it was built from would be a tautology; re-reading off disk is not,
+and catches a field-name mismatch, `DictWriter` dropping a column, a quoting
+or encoding fault, or a short write. All **38** tapes pass.
+
+The check is itself tested by tampering with the writer -- it must report
+failure for a lost row and for a duplicated one, and success otherwise. A
+check that cannot fail is decoration.
+
 ### Three guards against a job that stops early looking like one that passed
 
 1. The tape is written **only if every day of the market's lifetime is

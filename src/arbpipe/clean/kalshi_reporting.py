@@ -46,7 +46,7 @@ import csv
 import gzip
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -184,13 +184,29 @@ def build(slug, dry_run=False):
     rows.sort(key=lambda r: (int(r["unix_ts"]), str(r["trade_id"])))
 
     out = ev.kalshi_report_clean_csv
+    verified = None
     if not dry_run:
         out.parent.mkdir(parents=True, exist_ok=True)
         with out.open("w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
+        # READ THE FILE BACK AND CHECK IT AGAINST THE SOURCES. The in-memory
+        # `rows` list cannot verify itself: comparing it to the structures it
+        # was built from is a tautology. Re-reading the CSV off disk is not --
+        # it catches a field-name mismatch, DictWriter silently dropping a
+        # column, a quoting or encoding fault, a short write. The expected
+        # multiset is every published row plus every API row the reports did
+        # not list, on (timestamp, contracts), the same key the match uses.
+        want = Counter((ts, qty) for ts, qty, _ in rep)
+        want += Counter((int(r["unix_ts"]), float(r["quantity"]))
+                        for r in leftover)
+        with out.open(encoding="utf-8") as fh:
+            got = Counter((int(r["unix_ts"]), float(r["quantity"]))
+                          for r in csv.DictReader(fh))
+        verified = got == want
     return {"slug": slug, "status": "ok", "days": len(days),
+            "verified": verified,
             "n_report": len(rep), "n_api": n_api, "n_added": added,
             "n_api_only": len(leftover), "n_loose": loose, "n_out": len(rows),
             "no_api_tape": n_api == 0,
@@ -236,7 +252,18 @@ def main():
         built += 1
         print(f"{r['slug']:<28}{r['n_report']:>9,}{r['n_api']:>9,}"
               f"{r['n_added']:>8,}{r['n_api_only']:>10,}{r['n_out']:>9,}  ok")
+    bad = [r["slug"] for r in res if r["status"] == "ok" and
+           r.get("verified") is False]
     print(f"\n{built}/{len(res)} report-sourced tapes written")
+    nv = sum(1 for r in res if r.get("verified"))
+    if bad:
+        names = ", ".join(bad)
+        print(f"*** {len(bad)} TAPE(S) DO NOT MATCH THEIR SOURCES "
+              f"ON READ-BACK: {names}")
+    elif nv:
+        print(f"{nv} tape(s) read back off disk and confirmed to be "
+              f"exactly the union of the published reports and the "
+              f"API tape")
     # Two different things, kept apart. A market we DID fetch from the API,
     # where the reports hold more, is an API omission. A market we never
     # fetched from the API at all has nothing to be omitted from -- counting
