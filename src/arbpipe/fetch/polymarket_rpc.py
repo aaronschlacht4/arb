@@ -110,6 +110,58 @@ def get_logs_adaptive(url: str, lo: int, hi: int, span: int, exchange: str):
         span = min(width * 2, 100_000) if len(logs) < 2000 else max(width, 1)
 
 
+def block_at_timestamp(url: str, want: int, lo: int = 1, hi: int = None) -> int:
+    """The first Polygon block at or after `want`, by binary search.
+
+    Only 3 of 38 events carry hand-computed block bounds, and Polygon's block
+    time is not constant enough to interpolate safely across two years (a
+    5% drift over 12M blocks is 600k blocks, hours of scanning or a silently
+    truncated window). A search costs ~25 `eth_getBlockByNumber` calls with
+    no bodies -- about a second -- and is exact.
+    """
+    if hi is None:
+        hi = int(rpc(url, "eth_blockNumber", []), 16)
+
+    def ts_of(n):
+        b = rpc(url, "eth_getBlockByNumber", [hex(n), False])
+        return int(b["timestamp"], 16)
+
+    if ts_of(hi) < want:
+        return hi
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ts_of(mid) < want:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+def window_blocks(url: str, ev, pad_blocks: int = 2_000):
+    """Block bounds for an event, from the TIMESTAMPS the result depends on.
+
+    Prefers the event's own matched window (`start_ts`/`end_ts`), which is the
+    only region a Net is computed over; falls back to the extent of the
+    Polymarket tape. Padded either side so a boundary trade cannot fall
+    outside the scan -- the padding is cheap and a missed edge trade is not.
+    """
+    lo_ts, hi_ts = ev.start_ts, ev.end_ts
+    source = "event matched window"
+    if not (lo_ts and hi_ts):
+        import csv as _csv
+        pc = ev.poly_clean_csv()
+        if pc is None:
+            raise SystemExit("no start_ts/end_ts and no Polymarket tape to "
+                             "derive a window from")
+        with pc.open(encoding="utf-8") as fh:
+            ts = [int(r["unix_ts"]) for r in _csv.DictReader(fh)]
+        lo_ts, hi_ts = min(ts), max(ts)
+        source = "extent of the Polymarket tape"
+    lo = max(block_at_timestamp(url, lo_ts) - pad_blocks, 1)
+    hi = block_at_timestamp(url, hi_ts) + pad_blocks
+    return lo, hi, source
+
+
 def keep_if_ours(log: dict, token_hex: set) -> bool:
     data = log["data"]
     return any(tok in data for tok in token_hex)
@@ -122,6 +174,10 @@ def main() -> None:
     ap.add_argument("--end", type=int, help="end block (else event.json poly_end_block)")
     ap.add_argument("--span", type=int, default=10_000, help="initial block chunk size")
     ap.add_argument("--suffix", default="", help="output-file suffix for parallel range workers (e.g. .part2)")
+    ap.add_argument("--window", action="store_true",
+                    help="derive --start/--end from the event's matched "
+                         "window (start_ts/end_ts), or from the extent of "
+                         "its Polymarket tape if it has none")
     args = ap.parse_args()
 
     ev = load_event(args.event)
@@ -132,12 +188,17 @@ def main() -> None:
         out_path = out_path.with_name(out_path.stem + args.suffix + ".jsonl")
     ckpt_path = out_path.with_suffix(".checkpoint.json")
 
+    url = load_rpc_url()
+
     start_block = args.start or ev.cfg.get("poly_start_block")
     end_block = args.end or ev.cfg.get("poly_end_block")
+    if args.window:
+        start_block, end_block, src = window_blocks(url, ev)
+        print(f"window from {src}: blocks {start_block:,}..{end_block:,} "
+              f"({end_block - start_block + 1:,})")
     if not start_block or not end_block:
-        raise SystemExit("Provide --start/--end or set poly_start_block/poly_end_block in event.json")
-
-    url = load_rpc_url()
+        raise SystemExit("Provide --start/--end or --window, or set "
+                         "poly_start_block/poly_end_block in event.json")
 
     # resume from checkpoint if present
     start = start_block

@@ -148,6 +148,7 @@ A machine-readable index of the last run lands at
 | `compare` | `arbpipe.verify.compare` | two events, same market pair, different sources |
 | `verify-kalshi-report` | `arbpipe.verify.kalshi_reporting` | Kalshi tapes vs Kalshi's **published** trade reports |
 | `build-kalshi-report` | `arbpipe.clean.kalshi_reporting` | Kalshi clean tape **from** those published reports |
+| `verify-poly-onchain` | `arbpipe.verify.polymarket_onchain` | check a Polymarket tape against the **chain** |
 | `run` | `arbpipe.cli` | runs all of the above in order |
 
 Two more are not part of a run: `fetch-poly-rpc` / `clean-poly-rpc`
@@ -285,16 +286,38 @@ Earlier tapes came from the Goldsky orderbook subgraph, reconciled against that
 indexer's `orderbook.tradesQuantity`. That endpoint was retired in Polymarket's
 V2 migration and now warns its own data is stale.
 
-On `presidential-2024` the subgraph-derived arbitrage reproduces the earlier
-RPC-derived run to **0.024%** on Net, so the missing on-chain `logIndex` — which
-only affects within-second consumption order — is immaterial.
+### Polymarket is checked against the chain, which is the settlement record
 
-An Alchemy RPC path (`fetch_polymarket_rpc.py`) also exists and is the only source
-of a true `logIndex`; it needs `ALCHEMY_POLYGON_URL` in `.env`. It must be an
-**archive-capable** endpoint: every market here is historical, and the free
-public Polygon endpoints either refuse archive requests outright or cap
-`eth_getLogs` at 50 blocks, which is unusable when the scan has to sweep
-millions of blocks. See `.env.example`.
+There is no Polymarket equivalent of Kalshi's published-report bucket. There is
+something better: trades settle on Polygon, so the CTF-Exchange `OrderFilled`
+logs **are** the settlement, not an index over it. `fetch-poly-rpc --window`
+scans them (archive endpoint required — see `.env.example`), and
+`verify-poly-onchain` compares a tape against them.
+
+Settled first, because it would otherwise produce a false alarm: one trade
+emits several logs — one per matched **maker** order plus one **aggregate** for
+the taker's order — so the sources differ on row count *by design*. The
+subgraph and the chain record maker fills; the Data API records taker
+aggregates, 2,033,864 rows against the chain's 2,329,398 for the same month.
+So the comparison runs on **transaction sets**, **share volume** and
+**yes-priced volume**, all of which survive that.
+
+On `presidential-2024`'s matched window, 2.3M fills:
+
+- the **subgraph** tape is *exactly* the settlement record — identical
+  transaction set, share volume differing by 0.03 of a share in 1.04 billion.
+- the **Data API** tape (same market, held as `-v2`) holds the identical
+  transaction set and identical shares, and its `yes_price` agrees to
+  **$1.10 in $615M**. Its `notional_usd` differs by $2.21M because a taker can
+  fill against makers holding **both** complementary tokens — YES at 0.497 and
+  NO at 0.503 — and the Data API prices every share in the transaction at one
+  outcome's price. That is a reporting convention, not an omission, and it
+  cannot move a Net: the arbitrage prices everything off `yes_price`.
+
+Switching `presidential-2024` onto the chain tape — the only source with a true
+`logIndex`, which fixes within-second consumption order — moved its Net by
+**-$90.64 on $3.085M (0.003%)**. Method, measured throughput and limits:
+`notes/polymarket_onchain.md`.
 
 ### Kalshi comes from the published reports, not the trading API
 

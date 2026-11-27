@@ -8,11 +8,12 @@
     "kalshi_recovered": 1307,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": true,
     "overlap_days": 32,
     "worst_liquid_gap": 0.043,
     "established": [
       "Kalshi from published reports (+1,307 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, checked against the chain over the matched window",
       "no liquid day exceeds 0.12 (worst 0.043)"
     ],
     "caution": [],
@@ -21,17 +22,18 @@
   {
     "slug": "presidential-2024",
     "grade": "SOLID",
-    "net": 3085248.7620045394,
+    "net": 3085158.12200319,
     "kalshi_source": "published reports",
     "kalshi_trades": 288801,
     "kalshi_recovered": 1307,
     "kalshi_api_tape": true,
-    "poly_source": "subgraph",
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 32,
     "worst_liquid_gap": 0.0429,
     "established": [
       "Kalshi from published reports (+1,307 trades the API omits)",
-      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order",
       "no liquid day exceeds 0.12 (worst 0.043)"
     ],
     "caution": [],
@@ -46,11 +48,12 @@
     "kalshi_recovered": 1006,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 32,
     "worst_liquid_gap": 0.0502,
     "established": [
       "Kalshi from published reports (+1,006 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.050)"
     ],
     "caution": [],
@@ -65,11 +68,12 @@
     "kalshi_recovered": 103,
     "kalshi_api_tape": true,
     "poly_source": "subgraph",
+    "poly_chain_verified": false,
     "overlap_days": 36,
     "worst_liquid_gap": 0.0657,
     "established": [
       "Kalshi from published reports (+103 trades the API omits)",
-      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "Polymarket from subgraph, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.066)"
     ],
     "caution": [],
@@ -84,11 +88,12 @@
     "kalshi_recovered": 103,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 36,
     "worst_liquid_gap": 0.0662,
     "established": [
       "Kalshi from published reports (+103 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.066)"
     ],
     "caution": [],
@@ -103,11 +108,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 134,
     "worst_liquid_gap": 0.037,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.037)"
     ],
     "caution": [],
@@ -122,11 +128,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 23,
     "worst_liquid_gap": 0.1127,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.113)"
     ],
     "caution": [],
@@ -141,11 +148,12 @@
     "kalshi_recovered": 93,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 31,
     "worst_liquid_gap": 0.0527,
     "established": [
       "Kalshi from published reports (+93 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.053)"
     ],
     "caution": [],
@@ -160,11 +168,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 51,
     "worst_liquid_gap": 0.0785,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.078)"
     ],
     "caution": [],
@@ -179,11 +188,12 @@
     "kalshi_recovered": 51,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 32,
     "worst_liquid_gap": 0.0991,
     "established": [
       "Kalshi from published reports (+51 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.099)"
     ],
     "caution": [],
@@ -198,11 +208,12 @@
     "kalshi_recovered": 21,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 37,
     "worst_liquid_gap": 0.0611,
     "established": [
       "Kalshi from published reports (+21 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.061)"
     ],
     "caution": [],
@@ -217,11 +228,12 @@
     "kalshi_recovered": 2,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 22,
     "worst_liquid_gap": 0.035,
     "established": [
       "Kalshi from published reports (+2 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.035)"
     ],
     "caution": [],
@@ -236,11 +248,12 @@
     "kalshi_recovered": 44,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 34,
     "worst_liquid_gap": 0.0758,
     "established": [
       "Kalshi from published reports (+44 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.076)"
     ],
     "caution": [],
@@ -255,11 +268,12 @@
     "kalshi_recovered": 14,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 282,
     "worst_liquid_gap": 0.108,
     "established": [
       "Kalshi from published reports (+14 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
     ],
     "caution": [],
@@ -274,11 +288,12 @@
     "kalshi_recovered": 50,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 32,
     "worst_liquid_gap": 0.0634,
     "established": [
       "Kalshi from published reports (+50 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.063)"
     ],
     "caution": [],
@@ -293,11 +308,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 90,
     "worst_liquid_gap": 0.0874,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.087)"
     ],
     "caution": [],
@@ -312,11 +328,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 48,
     "worst_liquid_gap": 0.0524,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.052)"
     ],
     "caution": [],
@@ -331,11 +348,12 @@
     "kalshi_recovered": 32,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 25,
     "worst_liquid_gap": 0.0335,
     "established": [
       "Kalshi from published reports (+32 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.034)"
     ],
     "caution": [],
@@ -350,11 +368,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 136,
     "worst_liquid_gap": 0.0302,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.030)"
     ],
     "caution": [],
@@ -369,11 +388,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 357,
     "worst_liquid_gap": 0.081,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.081)"
     ],
     "caution": [],
@@ -388,11 +408,12 @@
     "kalshi_recovered": 65,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 32,
     "worst_liquid_gap": 0.0404,
     "established": [
       "Kalshi from published reports (+65 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.040)"
     ],
     "caution": [],
@@ -407,11 +428,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 96,
     "worst_liquid_gap": 0.0445,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
     ],
     "caution": [],
@@ -426,11 +448,12 @@
     "kalshi_recovered": 36,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 70,
     "worst_liquid_gap": 0.102,
     "established": [
       "Kalshi from published reports (+36 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.102)"
     ],
     "caution": [],
@@ -445,11 +468,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 157,
     "worst_liquid_gap": 0.061,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.061)"
     ],
     "caution": [],
@@ -464,11 +488,12 @@
     "kalshi_recovered": 3,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 59,
     "worst_liquid_gap": 0.0831,
     "established": [
       "Kalshi from published reports (+3 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "worst gap is a thin-day artifact only; no liquid day exceeds the basis threshold"
     ],
     "caution": [],
@@ -483,11 +508,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 45,
     "worst_liquid_gap": 0.0647,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.065)"
     ],
     "caution": [],
@@ -502,11 +528,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 70,
     "worst_liquid_gap": 0.0195,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.020)"
     ],
     "caution": [],
@@ -521,11 +548,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": false,
     "poly_source": "subgraph",
+    "poly_chain_verified": false,
     "overlap_days": null,
     "worst_liquid_gap": null,
     "established": [
       "Kalshi entirely from the published reports (42,839 trades; no API tape to compare)",
-      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "Polymarket from subgraph, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "the two legs provably do not overlap in time: merged and matched, zero pairs, Net 0"
     ],
     "caution": [],
@@ -540,11 +568,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": false,
     "poly_source": "subgraph",
+    "poly_chain_verified": false,
     "overlap_days": null,
     "worst_liquid_gap": null,
     "established": [
       "Kalshi entirely from the published reports (42,839 trades; no API tape to compare)",
-      "Polymarket from the subgraph, with a v2 sibling agreeing on share volume",
+      "Polymarket from subgraph, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "the two legs provably do not overlap in time: merged and matched, zero pairs, Net 0"
     ],
     "caution": [],
@@ -559,11 +588,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 103,
     "worst_liquid_gap": 0.1427,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "3 liquid day(s) with a cross-venue gap over 0.12 (worst 0.143)"
@@ -579,11 +609,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 44,
     "worst_liquid_gap": 0.1443,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.144)"
@@ -599,11 +630,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 255,
     "worst_liquid_gap": 0.1404,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "5 liquid day(s) with a cross-venue gap over 0.12 (worst 0.140)"
@@ -619,11 +651,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 16,
     "worst_liquid_gap": 0.1233,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.123)"
@@ -639,11 +672,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 31,
     "worst_liquid_gap": 0.2204,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.220)"
@@ -659,11 +693,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 18,
     "worst_liquid_gap": 0.1998,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.200)"
@@ -679,11 +714,12 @@
     "kalshi_recovered": 22,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 71,
     "worst_liquid_gap": 0.122,
     "established": [
       "Kalshi from published reports (+22 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [
       "1 liquid day(s) with a cross-venue gap over 0.12 (worst 0.122)"
@@ -699,11 +735,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 4,
     "worst_liquid_gap": 0.1148,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked",
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.115)"
     ],
     "caution": [],
@@ -720,11 +757,12 @@
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
     "poly_source": "dataapi",
+    "poly_chain_verified": false,
     "overlap_days": 5,
     "worst_liquid_gap": 0.3573,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked"
+      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
     ],
     "caution": [],
     "severe": [

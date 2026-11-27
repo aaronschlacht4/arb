@@ -42,7 +42,7 @@ STAGES = {
     "fetch-poly":      ("arbpipe.fetch.polymarket_dataapi",
                         "Polymarket Data API v2 trades -> raw/"),
     "fetch-poly-rpc":  ("arbpipe.fetch.polymarket_rpc",
-                        "Polymarket via on-chain RPC (fallback source)"),
+                        "Polymarket OrderFilled logs -> raw/ (GROUND TRUTH)"),
 
     "clean-kalshi":    ("arbpipe.clean.kalshi", "raw -> clean/ (shared schema)"),
     "clean-poly":      ("arbpipe.clean.polymarket_dataapi",
@@ -50,6 +50,9 @@ STAGES = {
     "clean-poly-rpc":  ("arbpipe.clean.polymarket_rpc", "raw RPC -> clean/"),
     "build-kalshi-report": ("arbpipe.clean.kalshi_reporting",
                         "Kalshi clean tape from the PUBLISHED reports"),
+
+    "verify-poly-onchain": ("arbpipe.verify.polymarket_onchain",
+                        "check a Polymarket tape against the CHAIN"),
 
     "validate":        ("arbpipe.verify.validate",
                         "check both tapes against independent ground truth"),
