@@ -267,6 +267,28 @@ class Event:
             f"polymarket_rpc_orderfilled_{self.poly_condition_id}.jsonl"
 
     @property
+    def poly_rpc_raw_gz(self):
+        return self.poly_rpc_raw_jsonl.with_suffix(".jsonl.gz")
+
+    def poly_rpc_raw(self):
+        """The on-chain raw log file, gzipped or not. None if neither exists.
+
+        Written GZIPPED: these logs are hex and compress 11x (measured: 196 MB
+        of them become 17.8 MB, 89 bytes per log). That is not a nicety -- one
+        market-month of presidential-2024 is 4.3 GB plain, and a full sweep of
+        all 38 markets would not fit on this disk at all. gzip members
+        concatenate, so an appending scan stays resumable and a reader still
+        sees one continuous stream.
+
+        The plain path is still honoured, so scans taken before this keep
+        cleaning without being re-fetched.
+        """
+        for q in (self.poly_rpc_raw_gz, self.poly_rpc_raw_jsonl):
+            if q.exists():
+                return q
+        return None
+
+    @property
     def poly_subgraph_raw_jsonl(self):
         return self.raw_dir / \
             f"polymarket_subgraph_orderfilled_{self.poly_condition_id}.jsonl"

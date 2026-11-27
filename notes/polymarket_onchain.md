@@ -54,6 +54,55 @@ That turned presidential-2024 from 12.1M blocks into **1.26M — 25 minutes**.
 Derivation sanity-checks against the three hand-computed ranges: each derived
 window sits strictly inside its market's lifetime, as it must.
 
+## One pass serves many markets
+
+`OrderFilled` does not index the token id, so the expensive part of a scan is
+pulling **every** such log in the range -- and those are the *same* logs
+whichever market you want. Scanning per event re-pays that cost each time, and
+the windows overlap heavily (every 2024 state market is largely the same
+blocks). So `fetch-poly-rpc` takes several slugs and scans them in ONE pass,
+fanning each log out to whichever markets claim its token. The same lesson as
+the Kalshi report cache.
+
+What that is worth, over all 38 events, derived windows, at the measured
+850 blocks/s:
+
+| | blocks | hours |
+|---|---|---|
+| scanned per event | 229,169,244 | 74.9 |
+| one pass over the union | **55,862,974** | **18.3** |
+
+4.1x less work. It splits into two passes and not one because `eth_getLogs`
+filters by contract address: 33 events sit on the main CTF Exchange
+(one contiguous span, 52.1M..87.5M, 35.4M blocks) and 5 on the neg-risk
+exchange (two spans, 20.5M blocks). A mixed set is **refused** rather than
+scanned against the wrong contract for some of them.
+
+Two events can be the same market (`presidential-2024` and `-v2` share both
+token ids), so a token maps to a *list* of events and such a log is written to
+both tapes. The fan-out stops at the first matching token on purpose: a log
+has one USDC side and one market token, so at most one market token can appear
+in it.
+
+Equivalence was proven, not assumed: a one-pass scan of three markets over
+blocks 63,200,000..63,202,000 produced output **byte-identical** to three
+separate single-market scans (525 / 525 / 346 logs, `cmp -s`). The routing is
+also unit-tested without a network.
+
+## Why the raw logs are gzipped
+
+Disk, and it is a hard limit rather than a tidiness preference. One
+market-month -- presidential-2024's 4.38M logs -- is **4.3 GB** of plain
+JSONL, and this machine had **16 GB free on a 94%-full disk**. A full sweep of
+38 markets could not have run at all.
+
+These logs are hex and compress **11x**: 196 MB of them become 17.8 MB, 89
+bytes per log. presidential-2024's raw file is **385 MB** gzipped instead of
+4.3 GB, and the clean tape it produces is byte-identical (md5 verified). gzip
+members concatenate, so an appending scan stays resumable and a reader still
+sees one continuous stream. Scans taken before this are still read
+uncompressed, so nothing needs re-fetching.
+
 ## Granularity, which had to be settled before any comparison
 
 One economic trade emits several `OrderFilled` logs: one per matched **maker**
@@ -196,5 +245,10 @@ unreliable among them. It is a column instead.
 - `popvote-2024` has no `start_ts`/`end_ts`, so a scan of it would fall back to
   the tape's own extent — a weaker bound, which cannot prove its own edges. The
   verifier labels that case rather than hiding it.
-- Raw logs are large: 4.3 GB of JSONL for one month of one market. `raw/` and
-  `clean/` are gitignored; the scan is resumable from a checkpoint.
+- Raw logs are large even gzipped: 385 MB for one month of one market, and the
+  clean tape it yields is 1.7 GB. `raw/` and `clean/` are gitignored, and the
+  scan is resumable from a checkpoint. Disk, not API cost or rate limit, is
+  the binding constraint on a full sweep.
+- The full sweep has not been run: 18.3 h of scanning across two passes. The
+  figures above are measured per-event windows and a merged union, not an
+  estimate, so the decision can be made on numbers.

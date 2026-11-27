@@ -19,6 +19,7 @@ Run (event-driven; block range from event.json or --start/--end):
 """
 
 import argparse
+import gzip
 import http.client
 import json
 import re
@@ -167,64 +168,168 @@ def keep_if_ours(log: dict, token_hex: set) -> bool:
     return any(tok in data for tok in token_hex)
 
 
+def token_owners(evs):
+    """{token hex: [slug, ...]} for a one-pass scan over several markets.
+
+    A list and not a single owner because two events can hold the SAME
+    Polymarket market -- presidential-2024 and -v2 share a condition id and
+    both token ids -- and a log for that market belongs in both tapes.
+    """
+    owners = {}
+    for e in evs:
+        for t in e.poly_token_ids:
+            owners.setdefault(f"{int(t):064x}", []).append(e.slug)
+    return owners
+
+
+def route_log(log, owners):
+    """Which events' tapes this log belongs to. Empty list if none.
+
+    Stops at the first matching token on purpose: an `OrderFilled` log has one
+    USDC side (assetId 0) and one market token, so at most one market token
+    can appear in it. Verified empirically -- a one-pass scan of three markets
+    over the same range produced byte-identical output to three separate
+    single-market scans.
+    """
+    data = log["data"]
+    for tok, slugs in owners.items():
+        if tok in data:
+            return slugs
+    return []
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Scan raw Polymarket OrderFilled logs for an event's market.")
-    ap.add_argument("event", help="Event slug, e.g. mamdani-dem-nomination")
-    ap.add_argument("--start", type=int, help="start block (else event.json poly_start_block)")
-    ap.add_argument("--end", type=int, help="end block (else event.json poly_end_block)")
-    ap.add_argument("--span", type=int, default=10_000, help="initial block chunk size")
-    ap.add_argument("--suffix", default="", help="output-file suffix for parallel range workers (e.g. .part2)")
+    ap = argparse.ArgumentParser(
+        description="Scan raw Polymarket OrderFilled logs for one or more "
+                    "markets in a SINGLE pass over the block range.")
+    ap.add_argument("events", nargs="+",
+                    help="one or more event slugs. Several slugs are scanned "
+                         "in ONE pass over the union of their windows, which "
+                         "is the whole point: the expensive part of a scan is "
+                         "pulling every OrderFilled log in the range, and "
+                         "those logs are the same logs for every market.")
+    ap.add_argument("--start", type=int, help="start block")
+    ap.add_argument("--end", type=int, help="end block")
+    ap.add_argument("--span", type=int, default=10_000,
+                    help="initial block chunk size")
+    ap.add_argument("--suffix", default="",
+                    help="output-file suffix for parallel range workers")
     ap.add_argument("--window", action="store_true",
-                    help="derive --start/--end from the event's matched "
-                         "window (start_ts/end_ts), or from the extent of "
-                         "its Polymarket tape if it has none")
+                    help="derive the range from each event's matched window "
+                         "(start_ts/end_ts), or the extent of its Polymarket "
+                         "tape if it has none; with several events, their "
+                         "union")
     args = ap.parse_args()
 
-    ev = load_event(args.event)
-    exchange = ev.poly_exchange
-    token_hex = {f"{int(t):064x}" for t in ev.poly_token_ids}
-    out_path = ev.poly_rpc_raw_jsonl
-    if args.suffix:
-        out_path = out_path.with_name(out_path.stem + args.suffix + ".jsonl")
-    ckpt_path = out_path.with_suffix(".checkpoint.json")
-
     url = load_rpc_url()
+    evs = [load_event(s) for s in args.events]
 
-    start_block = args.start or ev.cfg.get("poly_start_block")
-    end_block = args.end or ev.cfg.get("poly_end_block")
-    if args.window:
-        start_block, end_block, src = window_blocks(url, ev)
-        print(f"window from {src}: blocks {start_block:,}..{end_block:,} "
-              f"({end_block - start_block + 1:,})")
-    if not start_block or not end_block:
-        raise SystemExit("Provide --start/--end or --window, or set "
-                         "poly_start_block/poly_end_block in event.json")
+    # eth_getLogs filters by contract ADDRESS, so one pass can only cover
+    # markets on the same exchange. Refuse a mixed set rather than silently
+    # scanning the wrong contract for some of them.
+    exchanges = {e.poly_exchange.lower() for e in evs}
+    if len(exchanges) > 1:
+        groups = {}
+        for e in evs:
+            groups.setdefault(e.poly_exchange.lower(), []).append(e.slug)
+        msg = "; ".join(f"{k}: {' '.join(v)}" for k, v in groups.items())
+        raise SystemExit("these events are on different exchanges, so one "
+                         "pass cannot serve them. Run one group at a time -- "
+                         + msg)
+    exchange = evs[0].poly_exchange
 
-    # resume from checkpoint if present
+    owners = token_owners(evs)
+
+    start_block, end_block = args.start, args.end
+    if args.window or not (start_block and end_block):
+        los, his = [], []
+        for e in evs:
+            lo, hi, src = window_blocks(url, e)
+            los.append(lo)
+            his.append(hi)
+            print(f"  {e.slug:<28}{lo:>11,}..{hi:<12,} ({src})")
+        start_block, end_block = min(los), max(his)
+    if not (start_block and end_block):
+        raise SystemExit("Provide --start/--end or --window")
+    print(f"scanning blocks {start_block:,}..{end_block:,} "
+          f"({end_block - start_block + 1:,}) for {len(evs)} market(s) "
+          f"in one pass")
+
+    def out_for(ev):
+        """Where this event's logs go. GZIPPED -- see Event.poly_rpc_raw.
+
+        11x on this data (196 MB -> 17.8 MB), which is what makes a full sweep
+        fit on disk at all: one market-month is 4.3 GB plain. gzip members
+        concatenate, so appending per chunk keeps the scan resumable and a
+        reader still sees one stream.
+        """
+        p = ev.poly_rpc_raw_gz
+        if args.suffix:
+            base = ev.poly_rpc_raw_jsonl.stem      # strips only ".jsonl"
+            p = p.with_name(base + args.suffix + ".jsonl.gz")
+        return p
+
+    # ONE checkpoint for the whole pass: every output advances together, so a
+    # per-file checkpoint could not express the pass's progress. It records
+    # the slug list, and a resume whose list differs is refused rather than
+    # resumed into the wrong set of files.
+    if len(evs) == 1:
+        # .with_suffix on a ".jsonl.gz" name would only replace ".gz", so
+        # build the checkpoint name off the plain stem instead.
+        o = out_for(evs[0])
+        ckpt_path = o.with_name(o.name.replace(".jsonl.gz", "")
+                                + ".checkpoint.json")
+    else:
+        tag = f"multiscan_{len(evs)}markets{args.suffix}"
+        ckpt_path = evs[0].poly_rpc_raw_jsonl.parent / (tag + ".checkpoint.json")
+
     start = start_block
     if ckpt_path.exists():
-        start = json.loads(ckpt_path.read_text())["next_block"]
-        print(f"Resuming from checkpoint at block {start}")
-    matched = sum(1 for _ in out_path.open()) if out_path.exists() else 0
+        ck = json.loads(ckpt_path.read_text())
+        if sorted(ck.get("slugs", [e.slug for e in evs])) != sorted(
+                e.slug for e in evs):
+            raise SystemExit(f"{ckpt_path} was written for a different set of "
+                             f"events ({', '.join(ck.get('slugs', []))}); "
+                             f"refusing to resume into these files")
+        start = ck["next_block"]
+        print(f"Resuming from checkpoint at block {start:,}")
 
+    handles = {e.slug: gzip.open(out_for(e), "at", encoding="utf-8")
+               for e in evs}
+    matched = {e.slug: 0 for e in evs}
     total_blocks = end_block - start_block + 1
     t0 = time.time()
-    with out_path.open("a", encoding="utf-8") as f:
-        for blk_lo, blk_hi, logs in get_logs_adaptive(url, start, end_block, args.span, exchange):
+    try:
+        for blk_lo, blk_hi, logs in get_logs_adaptive(
+                url, start, end_block, args.span, exchange):
             for log in logs:
-                if keep_if_ours(log, token_hex):
-                    f.write(json.dumps(log) + "\n")
-                    matched += 1
-            f.flush()
-            ckpt_path.write_text(json.dumps({"next_block": blk_hi + 1, "matched": matched}))
+                slugs = route_log(log, owners)
+                if not slugs:
+                    continue
+                line = json.dumps(log) + "\n"
+                for slug in slugs:
+                    handles[slug].write(line)
+                    matched[slug] += 1
+            for h in handles.values():
+                h.flush()
+            ckpt_path.write_text(json.dumps(
+                {"next_block": blk_hi + 1, "matched": matched,
+                 "slugs": [e.slug for e in evs]}))
             done = blk_hi - start_block + 1
             pct = 100.0 * done / total_blocks
             rate = done / max(1e-9, time.time() - t0)
-            eta_min = (total_blocks - done) / max(1e-9, rate) / 60
-            print(f"  blocks {blk_lo}-{blk_hi}  ({pct:5.1f}%)  matched={matched}  ~{eta_min:.0f}min left",
-                  flush=True)
+            eta = (total_blocks - done) / max(1e-9, rate) / 60
+            tot = sum(matched.values())
+            print(f"  blocks {blk_lo}-{blk_hi}  ({pct:5.1f}%)  "
+                  f"matched={tot}  ~{eta:.0f}min left", flush=True)
+    finally:
+        for h in handles.values():
+            h.close()
 
-    print(f"\nDone. {matched} matching OrderFilled logs -> {out_path}")
+    print()
+    for e in evs:
+        print(f"Done. {matched[e.slug]:,} matching OrderFilled logs -> "
+              f"{out_for(e)}")
 
 
 if __name__ == "__main__":

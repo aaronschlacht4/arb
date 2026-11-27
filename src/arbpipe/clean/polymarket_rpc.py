@@ -27,6 +27,7 @@ Run:
 """
 
 import csv
+import gzip
 import json
 import sys
 from datetime import datetime, timezone
@@ -98,14 +99,16 @@ def main() -> None:
         raise SystemExit("event.json needs polymarket_token_ids: [YES, NO]")
     exchange = ev.poly_exchange
     token_name = {ev.poly_token_ids[0]: "YES", ev.poly_token_ids[1]: "NO"}
-    raw_path = ev.poly_rpc_raw_jsonl
+    raw_path = ev.poly_rpc_raw()
     clean_path = ev.poly_rpc_clean_csv
-    if not raw_path.exists():
-        raise SystemExit(f"Raw file not found: {raw_path}")
+    if raw_path is None:
+        raise SystemExit(f"Raw file not found: {ev.poly_rpc_raw_gz} "
+                         f"(or the uncompressed .jsonl)")
 
     n_logs = n_agg = n_anom = 0
     rows = []
-    with raw_path.open() as f:
+    opener = (gzip.open if raw_path.suffix == ".gz" else open)
+    with opener(raw_path, "rt", encoding="utf-8") as f:
         for line in f:
             n_logs += 1
             out = decode(json.loads(line), exchange, token_name)
