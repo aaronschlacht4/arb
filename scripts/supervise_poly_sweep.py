@@ -45,8 +45,11 @@ def log(msg):
 def ranges(name):
     out = []
     for line in (SWEEP / name).read_text().splitlines():
-        if line.strip():
-            i, a, b = line.split()
+        # Skip blanks and comments. A manifest may carry a `#gap` declaration
+        # for a span deliberately not covered; the assembler reads those, the
+        # supervisor only needs the ranges.
+        if line.strip() and not line.lstrip().startswith("#"):
+            i, a, b = line.split()[:3]
             out.append((i, int(a), int(b)))
     return out
 

@@ -309,3 +309,61 @@ unreliable among them. It is a column instead.
 - The full sweep has not been run: 18.3 h of scanning across two passes. The
   figures above are measured per-event windows and a merged union, not an
   estimate, so the decision can be made on numbers.
+
+## Does the sweep cover everywhere a missing trade could matter?
+
+For 35 of 38 events the per-event scan window comes from the extent of the
+Polymarket API tape, padded 2,000 blocks (~70 min). That is CIRCULAR: a scan
+bounded by the tape can find a fill the tape dropped in the middle, but not a
+missing first or last day, because the tape's own first and last trade set the
+edges.
+
+`scripts/check_scan_windows.py` measures the exposure against an independent
+bound. A Polymarket trade can only move a Net if it pairs with a Kalshi trade
+within `window_seconds`, and the Kalshi tape owes nothing to Polymarket's API,
+so the region that must be covered is
+
+    [first Kalshi trade - window_seconds, last Kalshi trade + window_seconds]
+
+intersected with the market's own on-chain lifetime -- nothing can be missing
+from a period when the condition did not exist. That lifetime is read from
+ConditionalTokens (`0x4D97DCd97eC945f40cF65F87097ACe5EA0476045`) filtered on
+the INDEXED conditionId, so no event signature needs hashing and the first and
+last log bracket it. Using first-to-last log is an OUTER bound, which makes
+the exposure conservative -- the right direction for a check meant not to
+understate a hole.
+
+Measured, in order, because the first three numbers were all wrong and the
+reasons are worth keeping:
+
+| compared against | events exposed | why that number was wrong |
+|---|---|---|
+| per-event window, no lifetime | 31 | counted periods when the market did not exist |
+| per-event window + lifetime | 12 | the sweep does not scan per-event windows |
+| swept span (parsing bug) | 33 | read only the first of two manifests |
+| **swept span** | **0** | -- |
+
+The per-event window is the wrong thing to compare against, and that is the
+main lesson. ONE PASS SCANS A WHOLE SPAN FOR EVERY MARKET ON ITS EXCHANGE AT
+ONCE and fans each log out to whichever market owns its token, so a narrow
+per-event window does not narrow what was looked at: every event on the
+exchange gets the union. Those unions are
+
+    main  ts 1,704,849,522..1,779,873,247   (contiguous)
+    neg   ts 1,726,617,034..1,767,446,419
+          ts 1,776,203,914..1,778,696,288
+
+and every event's matchable region falls inside them. The circularity is real
+but the union pass is what defuses it -- so a single-event scan, if anyone
+runs one, still cannot prove its own edges.
+
+### The declared gap
+
+The neg-risk markets trade in two spans with 4,378,354 empty blocks between
+them. `finish_poly_sweep.py` refuses ANY gap, because an undeclared gap is
+indistinguishable from a worker that never ran and both read later as "this
+market did not trade". The exception is therefore declared in the manifest
+(`#gap <lo> <hi> <reason>`) rather than inferred, and only a declaration
+covering a hole IN FULL excuses it -- a partial one leaves the remainder
+unexplained, which is tested. The declaration for this gap records the five
+condition lifetimes that prove nothing was live inside it.

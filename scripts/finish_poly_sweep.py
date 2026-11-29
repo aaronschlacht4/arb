@@ -28,6 +28,7 @@ be passed. Without `--apply` it reports and changes nothing.
 import argparse
 import gzip
 import json
+import zlib
 import sys
 from pathlib import Path
 
@@ -43,22 +44,49 @@ except Exception:
 
 
 def read_ranges(paths):
-    """{worker id: (start, end)} from the launch manifest(s)."""
-    out = {}
+    """({worker id: (start, end)}, [declared gaps]) from the manifest(s).
+
+    A manifest may DECLARE a span it deliberately does not cover:
+
+        #gap 81163581 85541934  no neg-risk market was live here
+
+    The neg-risk markets trade in two spans with 4.4 million empty blocks
+    between them; scanning that would cost hours and find nothing. But the
+    exception has to be WRITTEN DOWN rather than inferred, because an
+    undeclared gap is indistinguishable from a worker that never ran, and
+    both read later as "this market did not trade". Declaring it makes the
+    claim auditable: `scripts/check_scan_windows.py --swept` is what checks
+    that no region able to affect a Net falls inside a declared gap.
+
+    Blank lines and ordinary `#` comments are ignored.
+    """
+    out, declared = {}, []
     for p in paths:
         for line in Path(p).read_text().splitlines():
-            if line.strip():
-                i, a, b = line.split()
-                out[i] = (int(a), int(b))
-    return out
+            s = line.strip()
+            if not s:
+                continue
+            if s.startswith("#"):
+                parts = s.lstrip("#").split()
+                if parts and parts[0] == "gap" and len(parts) >= 3:
+                    declared.append((int(parts[1]), int(parts[2])))
+                continue
+            i, a, b = line.split()[:3]
+            out[i] = (int(a), int(b))
+    return out, declared
 
 
-def check_coverage(ranges):
-    """The ranges must tile one contiguous span. Report every gap/overlap."""
+def check_coverage(ranges, declared=()):
+    """The ranges must tile one span, bar gaps the manifest declares."""
     gaps, overlaps = [], []
     for (a1, b1), (a2, b2) in zip(ranges, ranges[1:]):
         if a2 > b1 + 1:
-            gaps.append((b1 + 1, a2 - 1))
+            hole = (b1 + 1, a2 - 1)
+            # Only a gap the manifest declares, and declares in full, is
+            # allowed. A declaration that covers part of a hole leaves the
+            # rest unexplained, so the hole still counts.
+            if not any(d0 <= hole[0] and d1 >= hole[1] for d0, d1 in declared):
+                gaps.append(hole)
         elif a2 <= b1:
             overlaps.append((a2, b1))
     return gaps, overlaps
@@ -125,11 +153,21 @@ def merge(ev, apply_it):
                         if fh:
                             fh.write(line if line.endswith("\n")
                                      else line + "\n")
-            except (EOFError, gzip.BadGzipFile, OSError) as e:
+            except (EOFError, gzip.BadGzipFile, OSError, zlib.error) as e:
                 # A gzip stream being appended to carries no end-of-stream
                 # marker until it is closed, and a KILLED worker leaves one
                 # that way for good. Everything up to its last flush is still
-                # valid, so keep it -- but record the truncation, and let the
+                # valid, so keep it.
+                #
+                # zlib.error IS IN THIS LIST AND MUST BE. It is NOT a subclass
+                # of OSError, so without it a part truncated in the middle of
+                # a deflate block -- rather than cleanly at a member boundary
+                # -- raised past this handler, and the caller's generic
+                # `except Exception` skipped THE WHOLE EVENT with one ERROR
+                # line. That discards every part file for that market instead
+                # of keeping what was flushed, and the sweep has had 19 worker
+                # relaunches, so mid-block truncation is the common case here,
+                # not a rare one. Keep it -- but record the truncation, and let the
                 # caller check the part still reached the block its successor
                 # starts from. Silently stopping here would leave a coverage
                 # hole that later reads as "this market did not trade".
@@ -159,11 +197,15 @@ def main():
     ap.add_argument("--slugs", nargs="*")
     args = ap.parse_args()
 
-    rmap = read_ranges(args.ranges)
+    rmap, declared = read_ranges(args.ranges)
     ranges = sorted(rmap.values())
-    gaps, overlaps = check_coverage(ranges)
+    gaps, overlaps = check_coverage(ranges, declared)
     span = (ranges[0][0], ranges[-1][1])
     print(f"{len(ranges)} swept range(s) spanning {span[0]:,}..{span[1]:,}")
+    for d0, d1 in declared:
+        print(f"  declared gap {d0:,}..{d1:,} ({d1 - d0 + 1:,} blocks) -- "
+              f"accepted because the manifest says so; "
+              f"check_scan_windows.py --swept is what verifies it")
     if overlaps:
         print(f"  NOTE {len(overlaps)} overlapping range(s); the merge "
               f"deduplicates, so this is handled: "
