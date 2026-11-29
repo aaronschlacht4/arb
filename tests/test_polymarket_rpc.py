@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import arbpipe.fetch.polymarket_rpc as mod
 from arbpipe.fetch.polymarket_rpc import route_log, token_owners
 
 YES = 21742633143463906290569050155826241533067272736897614950488156847949938836455
@@ -75,3 +76,53 @@ class RouteLog(unittest.TestCase):
 
     def test_no_owners_drops_everything(self):
         self.assertEqual(route_log(log_with(YES), {}), [])
+
+
+class TransportFailureShrinks(unittest.TestCase):
+    """A chunk too big to deliver must be halved, not retried then fatal.
+
+    The sweep's workers were dying on `IncompleteRead` after all 8 retries of
+    the SAME oversized request. The endpoint caps on data volume, so an
+    over-large response can fail in the transport rather than as a parseable
+    "response too large" -- and no number of identical retries fixes that.
+    """
+
+    def drive(self, limit, lo=0, hi=999, span=1000):
+        """Scan with a fake endpoint that cannot deliver >`limit` blocks."""
+        calls = []
+
+        def fake_rpc(url, method, params, tries=8):
+            a = int(params[0]["fromBlock"], 16)
+            b = int(params[0]["toBlock"], 16)
+            calls.append((a, b))
+            if b - a + 1 > limit:
+                raise mod._RpcTransportError(
+                    "RPC eth_getLogs failed after 8 tries: "
+                    "IncompleteRead(4815660 bytes read)")
+            return [{"blockNumber": hex(a)}]
+
+        real, mod.rpc = mod.rpc, fake_rpc
+        try:
+            got = list(mod.get_logs_adaptive("u", lo, hi, span, "0xexch"))
+        finally:
+            mod.rpc = real
+        return got, calls
+
+    def test_the_whole_range_is_still_covered(self):
+        got, _ = self.drive(limit=100)
+        self.assertEqual(got[0][0], 0)
+        self.assertEqual(got[-1][1], 999)
+        for (_, prev_hi, _), (nxt_lo, _, _) in zip(got, got[1:]):
+            self.assertEqual(nxt_lo, prev_hi + 1,
+                             "a gap here reads later as 'did not trade'")
+
+    def test_it_shrinks_instead_of_raising(self):
+        got, calls = self.drive(limit=100)
+        self.assertTrue(any(b - a + 1 > 100 for a, b in calls),
+                        "the oversized attempt should have happened")
+        self.assertTrue(all(b - a + 1 <= 100 for a, b, _ in got))
+
+    def test_a_single_block_that_fails_is_still_fatal(self):
+        """Shrinking must not mask a block that genuinely cannot be read."""
+        with self.assertRaises(mod._RpcTransportError):
+            self.drive(limit=0, lo=0, hi=7, span=8)

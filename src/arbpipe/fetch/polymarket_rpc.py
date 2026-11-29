@@ -48,6 +48,18 @@ class _RpcError(Exception):
         super().__init__(str(err))
 
 
+class _RpcTransportError(RuntimeError):
+    """Every retry of one request failed at the transport, not with an error.
+
+    Named separately from RuntimeError so the adaptive chunker can treat it as
+    what it usually is -- A CHUNK TOO BIG TO DELIVER -- without also swallowing
+    genuine bugs. The endpoint caps on data volume, and when a response is too
+    large to stream it does not always come back as a parseable "response too
+    large"; it comes back as IncompleteRead, a reset connection, or a read
+    timeout partway through the body.
+    """
+
+
 def rpc(url: str, method: str, params: list, tries: int = 8):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method,
                        "params": params}).encode()
@@ -80,7 +92,7 @@ def rpc(url: str, method: str, params: list, tries: int = 8):
             last = e
             time.sleep(1.5 * (attempt + 1))
             continue
-    raise RuntimeError(f"RPC {method} failed after {tries} tries: {last}")
+    raise _RpcTransportError(f"RPC {method} failed after {tries} tries: {last}")
 
 
 def get_logs_adaptive(url: str, lo: int, hi: int, span: int, exchange: str):
@@ -101,6 +113,19 @@ def get_logs_adaptive(url: str, lo: int, hi: int, span: int, exchange: str):
                 if m and int(m.group(2), 16) >= block:
                     end = int(m.group(2), 16)
                     continue
+                if end > block:
+                    end = block + (end - block) // 2
+                    continue
+                raise
+            except _RpcTransportError:
+                # SHRINK, DO NOT DIE. This was measured, not guessed: over the
+                # 30-market sweep, workers were being killed by
+                # `IncompleteRead(4815660 bytes read)` after all 8 retries --
+                # three processes in the first ten minutes. Retrying the same
+                # oversized chunk eight times cannot succeed, because the
+                # chunk, not the network, is the problem. Halving it does.
+                # A single block that still cannot be fetched is a real
+                # failure and is allowed to propagate.
                 if end > block:
                     end = block + (end - block) // 2
                     continue
