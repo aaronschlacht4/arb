@@ -12,7 +12,9 @@ blocks 63,200,000..63,202,000 produced output byte-identical to three separate
 single-market scans of the same range (525 / 525 / 346 logs). That needs an
 archive RPC key, so it is not reproduced here.
 """
+import pathlib
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -126,3 +128,52 @@ class TransportFailureShrinks(unittest.TestCase):
         """Shrinking must not mask a block that genuinely cannot be read."""
         with self.assertRaises(mod._RpcTransportError):
             self.drive(limit=0, lo=0, hi=7, span=8)
+
+
+class CheckpointDurability(unittest.TestCase):
+    """The checkpoint is the sweep's only proof of coverage, so a reader must
+    never see a half-written one and a killed worker must not be able to leave
+    one that crashes every resume."""
+
+    def setUp(self):
+        self.d = pathlib.Path(tempfile.mkdtemp())
+        self.p = self.d / "multiscan.r1.checkpoint.json"
+
+    def test_round_trip(self):
+        mod.write_checkpoint(self.p, {"next_block": 42, "slugs": ["a"]})
+        self.assertEqual(mod.read_checkpoint(self.p)["next_block"], 42)
+
+    def test_no_temp_file_is_left_behind(self):
+        mod.write_checkpoint(self.p, {"next_block": 1})
+        self.assertEqual(list(self.d.glob("*.tmp")), [])
+
+    def test_absent_reads_as_none(self):
+        self.assertIsNone(mod.read_checkpoint(self.p))
+
+    def test_a_corrupt_checkpoint_reads_as_none_instead_of_raising(self):
+        """What a worker killed mid-write used to leave: a resume that raised
+        on startup, was relaunched, and raised again -- forever."""
+        self.p.write_text('{"next_bl')
+        self.assertIsNone(mod.read_checkpoint(self.p))
+
+    def test_the_old_checkpoint_survives_a_write_that_never_commits(self):
+        """The rename IS the commit, and nothing before it may be visible.
+
+        A payload that fails to serialise would not prove this -- json.dumps
+        raises before `write_text` is even called, so the old non-atomic code
+        passed that too. The failure is injected at os.replace instead, which
+        is exactly the point where the old code had already truncated the real
+        file and the new code has only written a sibling.
+        """
+        mod.write_checkpoint(self.p, {"next_block": 7})
+        real = mod.os.replace
+        mod.os.replace = lambda *a, **k: (_ for _ in ()).throw(
+            OSError("interrupted at the commit point"))
+        try:
+            with self.assertRaises(OSError):
+                mod.write_checkpoint(self.p, {"next_block": 999})
+        finally:
+            mod.os.replace = real
+        self.assertEqual(mod.read_checkpoint(self.p)["next_block"], 7,
+                         "a reader must see the old checkpoint, never a "
+                         "truncated one")

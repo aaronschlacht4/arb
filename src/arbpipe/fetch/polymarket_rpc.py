@@ -22,6 +22,7 @@ import argparse
 import gzip
 import http.client
 import json
+import os
 import re
 import time
 import urllib.request
@@ -93,6 +94,50 @@ def rpc(url: str, method: str, params: list, tries: int = 8):
             time.sleep(1.5 * (attempt + 1))
             continue
     raise _RpcTransportError(f"RPC {method} failed after {tries} tries: {last}")
+
+
+def write_checkpoint(path, payload):
+    """Replace the checkpoint ATOMICALLY: write a sibling, then rename.
+
+    `path.write_text` truncates and then writes, which leaves two windows
+    where the file on disk is not a valid checkpoint, and both have bitten:
+
+      * A READER sees an empty or half-written file. Every reader here treats
+        unparseable as "no checkpoint", so the sweep's own progress report
+        went BACKWARDS between two samples a minute apart.
+      * A WORKER KILLED inside that window leaves the file unparseable for
+        good. The resume then raises on startup, the supervisor relaunches it,
+        and it raises again -- a crash loop that never scans a block. This
+        sweep has had 19 relaunches, so being killed mid-write is not a
+        hypothetical.
+
+    os.replace is atomic on Windows and POSIX alike for a same-directory
+    rename, so a reader sees either the old checkpoint or the new one.
+    """
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload))
+    os.replace(tmp, path)
+
+
+def read_checkpoint(path):
+    """The stored checkpoint, or None if there is nothing usable there.
+
+    An unreadable checkpoint is reported and treated as absent rather than
+    raised. Rescanning a range is SAFE -- the assembler deduplicates on
+    (transactionHash, logIndex), which is what makes a resumed scan correct in
+    the first place -- whereas raising here is a crash loop, and deleting the
+    file by hand to escape one is a manual step nobody will be awake for.
+    """
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text())
+    except (ValueError, OSError) as e:
+        print(f"  WARNING {path.name} is unreadable ({type(e).__name__}): "
+              f"treating it as absent and rescanning this range. Duplicate "
+              f"logs are deduplicated at merge, so this costs time, not "
+              f"correctness.", flush=True)
+        return None
 
 
 def get_logs_adaptive(url: str, lo: int, hi: int, span: int, exchange: str):
@@ -309,8 +354,8 @@ def main() -> None:
         ckpt_path = evs[0].poly_rpc_raw_jsonl.parent / (tag + ".checkpoint.json")
 
     start = start_block
-    if ckpt_path.exists():
-        ck = json.loads(ckpt_path.read_text())
+    ck = read_checkpoint(ckpt_path)
+    if ck is not None:
         if sorted(ck.get("slugs", [e.slug for e in evs])) != sorted(
                 e.slug for e in evs):
             raise SystemExit(f"{ckpt_path} was written for a different set of "
@@ -337,9 +382,9 @@ def main() -> None:
                     matched[slug] += 1
             for h in handles.values():
                 h.flush()
-            ckpt_path.write_text(json.dumps(
-                {"next_block": blk_hi + 1, "matched": matched,
-                 "slugs": [e.slug for e in evs]}))
+            write_checkpoint(ckpt_path, {
+                "next_block": blk_hi + 1, "matched": matched,
+                "slugs": [e.slug for e in evs]})
             done = blk_hi - start_block + 1
             pct = 100.0 * done / total_blocks
             rate = done / max(1e-9, time.time() - t0)

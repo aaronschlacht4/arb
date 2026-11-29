@@ -81,12 +81,23 @@ def work(dens, a, b, step=50_000):
     return tot
 
 
-def ckpt_next(i):
+def ckpt_next(i, tries=3):
+    """A worker's next_block, retried, because a half-written read is a LIE.
+
+    Workers launched before checkpointing became atomic still truncate and
+    rewrite the file, so a read can land in the gap and fail to parse. Every
+    caller used to treat that as "no checkpoint" and fall back to the range
+    start, which counts that worker's whole range as unscanned -- the sweep's
+    own progress figure went DOWN from 23.6% to 23.4% between two samples a
+    minute apart. Retrying costs microseconds and removes the artifact;
+    `None` now means genuinely absent.
+    """
     for p in ROOT.glob(f"events/*/raw/multiscan_*.{i}.checkpoint.json"):
-        try:
-            return json.loads(p.read_text())["next_block"]
-        except Exception:
-            pass
+        for attempt in range(tries):
+            try:
+                return json.loads(p.read_text())["next_block"]
+            except (ValueError, OSError, KeyError):
+                time.sleep(0.05)
     return None
 
 
