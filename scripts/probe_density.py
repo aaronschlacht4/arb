@@ -128,9 +128,12 @@ def work(dens, a, b, step=50_000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--exchange", choices=sorted(EXCHANGES), required=True)
-    ap.add_argument("--ranges", default=None,
-                    help="manifest naming the spans to probe (default: the "
-                         "exchange's own <ex>_ranges.txt)")
+    ap.add_argument("--ranges", nargs="+", default=None,
+                    help="manifest(s) naming the spans to probe. Several may "
+                         "be given and are UNIONED: the main exchange's "
+                         "coverage is main_covered.txt plus "
+                         "rebal_ranges_r.txt, and probing only one of them "
+                         "misses a third of the swept range.")
     ap.add_argument("--samples", type=int, default=40,
                     help="samples per span")
     ap.add_argument("--window", type=int, default=WINDOW,
@@ -140,8 +143,12 @@ def main():
                     help="report each range's share of the probed work")
     args = ap.parse_args()
 
-    rfile = args.ranges or args.check or f"{args.exchange}_ranges.txt"
-    ranges = read_ranges(rfile)
+    rfiles = args.ranges or ([args.check] if args.check
+                             else [f"{args.exchange}_ranges.txt"])
+    ranges = []
+    for rf in rfiles:
+        ranges.extend(read_ranges(rf))
+    ranges.sort(key=lambda r: r[1])
     spans = spans_from(ranges)
     print(f"{len(ranges)} range(s) in {len(spans)} span(s):")
     for lo, hi in spans:
