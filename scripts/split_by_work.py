@@ -105,7 +105,8 @@ def main():
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    probes = json.load((SWEEP / args.density).open())
+    raw = json.load((SWEEP / args.density).open())
+    probes = raw["probes"] if isinstance(raw, dict) else raw
     spans = spans_from(read_ranges(args.spans))
     dens = density_fn(probes)
 

@@ -154,8 +154,20 @@ def main():
 
     if args.out:
         p = SWEEP / args.out
-        p.write_text(json.dumps(probes))
-        print(f"\nwrote {len(probes)} probes to {p}")
+        # SELF-DESCRIBING. The unit has to travel with the numbers. An older
+        # probe file holds raw counts over a fixed window; this one holds a
+        # rate. A consumer that adds the two gets a figure that looks right
+        # and silently ignores whichever phase has the smaller numbers --
+        # main's counts reach 17,327 against neg's rates of 194, which made a
+        # combined progress figure effectively main-only.
+        p.write_text(json.dumps({
+            "unit": "logs_per_block",
+            "nominal_window": args.window,
+            "note": "each sample shrank its own window until the endpoint "
+                    "could deliver it; values are logs per block",
+            "probes": probes,
+        }))
+        print(f"\nwrote {len(probes)} probes to {p} (unit: logs_per_block)")
 
     if args.check:
         dens = density_fn(probes)

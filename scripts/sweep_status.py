@@ -47,23 +47,34 @@ def ranges(name):
 
 
 def density_fn(name):
-    """block -> relative logs-per-block, from the sweep's density probes.
+    """(block -> density, unit) from a probe file, or (None, None).
 
-    The probes are counts over a fixed-width window at regular intervals, so
-    the numbers are proportional to density, not calibrated to it. Only ratios
-    are used here, which is all a progress weighting needs.
+    TWO FORMATS, AND THE UNIT MATTERS. A bare list of [block, count] pairs is
+    the old format: counts over a fixed window, proportional to density but
+    not calibrated to it. The newer prober writes
+    {"unit": "logs_per_block", ...} with an actual rate.
+
+    The unit has to travel with the numbers, because combining the two is
+    silently wrong rather than noisily wrong. main's counts run to 17,327 and
+    neg's rates to 194, so adding them made the neg phase about 1% of a
+    "total" that was really main alone -- a combined progress figure that
+    looked fine and ignored a whole phase.
     """
     p = SWEEP / name
     if not p.exists():
-        return None
+        return None, None
     d = json.load(p.open())
-    if not d:
-        return None
+    if isinstance(d, dict):
+        probes, unit = d.get("probes", []), d.get("unit", "unknown")
+    else:
+        probes, unit = d, "relative_count"
+    if not probes:
+        return None, None
 
     def at(b):
-        return min(d, key=lambda e: abs(e[0] - b))[1]
+        return min(probes, key=lambda e: abs(e[0] - b))[1]
 
-    return at
+    return at, unit
 
 
 def work(dens, a, b, step=50_000):
@@ -117,7 +128,7 @@ def snapshot():
         rs = ranges(rfile)
         if not rs:
             continue
-        dens = density_fn(dfile)
+        dens, unit = density_fn(dfile)
         rows = []
         for i, a, b in rs:
             nb = min(max(ckpt_next(i) or a, a), b + 1)
@@ -127,7 +138,7 @@ def snapshot():
                 "bdone": nb - a, "bleft": b + 1 - nb,
                 "done": nb > b,
             })
-        phases.append({"label": label, "rows": rows,
+        phases.append({"label": label, "rows": rows, "unit": unit,
                        "calibrated": dens is not None})
     return phases
 
@@ -141,7 +152,14 @@ def totals(phases):
     uncalibrated phases are reported separately. Blocks are summed across all
     phases because a block is a block.
     """
-    cal = [p for p in phases if p["calibrated"]]
+    # Group by UNIT, not merely by "has probes". Phases measured in
+    # different units cannot be added; the largest same-unit group is the
+    # most that can honestly be combined.
+    byunit = {}
+    for p in phases:
+        if p["calibrated"]:
+            byunit.setdefault(p["unit"], []).append(p)
+    cal = max(byunit.values(), key=lambda g: len(g)) if byunit else []
     wd = sum(r["wdone"] for p in cal for r in p["rows"])
     wl = sum(r["wleft"] for p in cal for r in p["rows"])
     bd = sum(r["bdone"] for p in phases for r in p["rows"])
@@ -184,14 +202,24 @@ def main():
                   f"{r['bleft']:>14,}{mark}")
 
     wd, wl, bd, bl = totals(phases)
-    cal = [p["label"] for p in phases if p["calibrated"]]
-    unc = [p["label"] for p in phases if not p["calibrated"]]
+    units = {}
+    for p in phases:
+        units.setdefault(p["unit"] if p["calibrated"] else None,
+                         []).append(p["label"])
+    biggest = max((g for u, g in units.items() if u), key=len, default=[])
+    cal = biggest
+    unc = [lab for u, g in units.items() for lab in g if u is None
+           or g is not biggest]
     if wd + wl:
         print(f"\nWORK ({'+'.join(cal)})  "
               f"{100 * wd / (wd + wl):.1f}% done")
-    if unc:
-        print(f"  {', '.join(unc)}: no density probes, so its share of the "
-              f"work is unknown and is NOT folded into the figure above")
+    for u, g in sorted(units.items(), key=lambda kv: str(kv[0])):
+        if g is biggest:
+            continue
+        why = ("no density probes" if u is None
+               else f"probed in '{u}', a different unit")
+        print(f"  {', '.join(g)}: {why}, so its share of the work is NOT "
+              f"folded into the figure above")
     print(f"BLOCKS (all phases)  {100 * bd / (bd + bl):.1f}% done"
           f"   ({bl:,} left)")
     c = crashes()
