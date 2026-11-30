@@ -347,6 +347,14 @@ def main():
                     help="the deferred intervals grouped into --workers "
                          "spans, so the completeness pass can be launched "
                          "the same way as this one")
+    ap.add_argument("--prefix", default="m",
+                    help="id prefix for the emitted spans. CHANGE IT whenever "
+                         "the number of workers changes. A worker resumes from "
+                         "the checkpoint named after its id, so reusing 'm' "
+                         "for a different cut makes new m2 resume from old "
+                         "m2's block -- which is inside a different span, so "
+                         "it would start mid-range and the supervisor would "
+                         "call it finished with blocks never scanned.")
     ap.add_argument("--pad-factor", type=float, default=3.0,
                     help="padding = this many times the measured worst error")
     ap.add_argument("--anchors", default=None,
@@ -421,7 +429,8 @@ def main():
 
     if args.out:
         spans = group_work(dens, need, args.workers)
-        rows2 = [(f"m{k + 1}", a, b) for k, (a, b) in enumerate(spans)]
+        rows2 = [(f"{args.prefix}{k + 1}", a, b)
+                 for k, (a, b) in enumerate(spans)]
         # A span's work is the work of the INTERVALS inside it, not of the
         # span -- the gaps are skipped, so counting them would make a
         # balanced split look lopsided and vice versa.

@@ -37,9 +37,7 @@ SWEEP = ROOT / "cache" / "poly_sweep"
 # that is nearly done as barely started.
 PHASES = [("main", "rebal_ranges_r.txt", "density.json", None),
           ("neg", "neg_matchable.txt", "neg_density.json",
-           "neg_matchable_ivals.txt"),
-          ("negfull", "neg_deferred_spans.txt", "neg_density.json",
-           "neg_deferred.txt")]
+           "neg_matchable_ivals.txt")]
 
 
 def ranges(name):
