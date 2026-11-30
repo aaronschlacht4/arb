@@ -85,3 +85,133 @@ class CoverageCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IncrementalMerge(unittest.TestCase):
+    """Merging twice must ADD to the tape, never replace it.
+
+    The sweep deliberately merges before it is finished: the matchable pass
+    completes hours ahead of the completeness pass behind it, and its results
+    are the ones the arbitrage numbers come from. That makes a second merge
+    normal rather than exceptional, and the first implementation would have
+    destroyed the first merge's output on the second run -- `parts_for`
+    excluded the merged file, so the second merge read only the new parts and
+    then renamed over it. Every log from the first pass would have vanished,
+    leaving a tape that still looked like a clean merge.
+    """
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+
+    def _event(self):
+        stem = "polymarket_rpc_orderfilled_0xabc"
+
+        class E:
+            slug = "fake"
+            raw_dir = self.d
+            poly_rpc_raw_jsonl = self.d / (stem + ".jsonl")
+            poly_rpc_raw_gz = self.d / (stem + ".jsonl.gz")
+        return E()
+
+    def _part(self, suffix, logs):
+        import gzip
+        import json
+        p = self.d / f"polymarket_rpc_orderfilled_0xabc.{suffix}.jsonl.gz"
+        with gzip.open(p, "wt", encoding="utf-8") as fh:
+            for tx, li, blk in logs:
+                fh.write(json.dumps({"transactionHash": tx, "logIndex": li,
+                                     "blockNumber": hex(blk)}) + "\n")
+        return p
+
+    def _read(self, ev):
+        import gzip
+        import json
+        with gzip.open(ev.poly_rpc_raw_gz, "rt", encoding="utf-8") as fh:
+            return [json.loads(x) for x in fh if x.strip()]
+
+    def test_a_second_merge_keeps_what_the_first_one_wrote(self):
+        ev = self._event()
+        self._part("w1", [("0xa", "0x0", 100), ("0xb", "0x0", 101)])
+        r1 = fps.merge(ev, True)
+        self.assertEqual(r1["kept"], 2)
+
+        # the completeness pass lands later, in a separate part file
+        self._part("x1", [("0xc", "0x0", 500)])
+        r2 = fps.merge(ev, True)
+        self.assertEqual(r2["kept"], 3, "the first merge's logs were dropped")
+        self.assertEqual({o["transactionHash"] for o in self._read(ev)},
+                         {"0xa", "0xb", "0xc"})
+
+    def test_the_merged_file_is_not_deleted_as_if_it_were_a_part(self):
+        ev = self._event()
+        self._part("w1", [("0xa", "0x0", 100)])
+        fps.merge(ev, True)
+        self._part("x1", [("0xb", "0x0", 200)])
+        fps.merge(ev, True)
+        self.assertTrue(ev.poly_rpc_raw_gz.exists())
+        self.assertEqual(list(self.d.glob("*.w1.jsonl.gz")), [])
+
+    def test_a_log_present_in_both_the_tape_and_a_part_is_not_doubled(self):
+        """Re-scanned ranges overlap on purpose; dedupe must absorb that."""
+        ev = self._event()
+        self._part("w1", [("0xa", "0x0", 100)])
+        fps.merge(ev, True)
+        self._part("x1", [("0xa", "0x0", 100), ("0xb", "0x0", 101)])
+        r = fps.merge(ev, True)
+        self.assertEqual(r["kept"], 2)
+        self.assertEqual(r["dups"], 1)
+
+
+class CoverageWithOverlaps(unittest.TestCase):
+    """Nested ranges must not be read as gaps.
+
+    The sweep ran three passes over the same blocks -- a partial first cut, a
+    matchable-only pass, and the completeness pass behind it -- so its
+    manifests overlap heavily by design. Comparing each range only against
+    the one before it reported 14 phantom gaps on that real merge and refused
+    to write a tape that was in fact complete.
+    """
+
+    def test_a_range_nested_inside_an_earlier_one_is_not_a_gap(self):
+        ranges = sorted([(100, 999), (100, 299), (400, 599)])
+        gaps, _ = fps.check_coverage(ranges)
+        self.assertEqual(gaps, [], "300..399 is covered by 100..999")
+
+    def test_many_short_ranges_inside_one_long_one_leave_no_gap(self):
+        ranges = sorted([(0, 10_000)]
+                        + [(i, i + 99) for i in range(0, 10_000, 500)])
+        gaps, _ = fps.check_coverage(ranges)
+        self.assertEqual(gaps, [])
+
+    def test_a_real_gap_beyond_the_furthest_end_is_still_caught(self):
+        ranges = sorted([(0, 500), (100, 200), (900, 1_000)])
+        gaps, _ = fps.check_coverage(ranges)
+        self.assertEqual(gaps, [(501, 899)])
+
+    def test_the_hole_is_measured_from_the_furthest_end_not_the_last_range(self):
+        """The old code would have reported 201..899, overstating by 300."""
+        ranges = sorted([(0, 500), (100, 200), (900, 1_000)])
+        gaps, _ = fps.check_coverage(ranges)
+        self.assertEqual(gaps[0][0], 501)
+
+    def test_overlaps_are_still_reported_when_ranges_are_nested(self):
+        ranges = sorted([(0, 999), (100, 299)])
+        _, overlaps = fps.check_coverage(ranges)
+        self.assertTrue(overlaps)
+
+    def test_a_declared_gap_is_still_honoured_with_overlaps_present(self):
+        ranges = sorted([(0, 500), (100, 200), (900, 1_000)])
+        gaps, _ = fps.check_coverage(ranges, declared=[(501, 899)])
+        self.assertEqual(gaps, [])
+
+    def test_a_declaration_covering_part_of_the_hole_does_not_excuse_it(self):
+        """Nested ranges must not weaken the full-coverage rule.
+
+        A declaration WIDER than the hole is fine -- it claims more blocks
+        are uncovered than really are, which hides nothing. One that covers
+        only part of the hole leaves the rest unexplained, and that is the
+        case the check exists for.
+        """
+        ranges = sorted([(0, 500), (100, 200), (900, 1_000)])
+        gaps, _ = fps.check_coverage(ranges, declared=[(501, 700)])
+        self.assertEqual(gaps, [(501, 899)])

@@ -77,18 +77,36 @@ def read_ranges(paths):
 
 
 def check_coverage(ranges, declared=()):
-    """The ranges must tile one span, bar gaps the manifest declares."""
+    """The ranges must tile one span, bar gaps the manifest declares.
+
+    COMPARE AGAINST THE FURTHEST END SEEN, NOT THE PREVIOUS RANGE'S END.
+    Comparing adjacent pairs is only correct when the ranges are disjoint. It
+    invented 14 gaps on a real merge: the manifests describe three passes over
+    the same blocks, so a long range sorts ahead of short ones nested inside
+    it, and every boundary between those short ones looked like a hole the
+    long range had in fact already covered.
+
+    The error is one-directional -- the previous end is never greater than the
+    furthest end, so a real gap could not be hidden by it, only invented or
+    overstated. That is the safe direction, but it is not harmless: it refuses
+    a sound merge, and the obvious way out is to declare the phantom gaps in
+    the manifest, which switches the check off exactly where it was working.
+    """
     gaps, overlaps = [], []
-    for (a1, b1), (a2, b2) in zip(ranges, ranges[1:]):
-        if a2 > b1 + 1:
-            hole = (b1 + 1, a2 - 1)
-            # Only a gap the manifest declares, and declares in full, is
-            # allowed. A declaration that covers part of a hole leaves the
-            # rest unexplained, so the hole still counts.
-            if not any(d0 <= hole[0] and d1 >= hole[1] for d0, d1 in declared):
-                gaps.append(hole)
-        elif a2 <= b1:
-            overlaps.append((a2, b1))
+    reach = None                       # furthest block covered so far
+    for a, b in ranges:                # sorted by start
+        if reach is not None:
+            if a > reach + 1:
+                hole = (reach + 1, a - 1)
+                # Only a gap the manifest declares, and declares IN FULL, is
+                # allowed. A declaration covering part of a hole leaves the
+                # rest unexplained, so the hole still counts.
+                if not any(d0 <= hole[0] and d1 >= hole[1]
+                           for d0, d1 in declared):
+                    gaps.append(hole)
+            elif a <= reach:
+                overlaps.append((a, min(b, reach)))
+        reach = b if reach is None else max(reach, b)
     return gaps, overlaps
 
 
@@ -112,10 +130,23 @@ def ckpt_next(suffix):
 
 
 def parts_for(ev):
-    """Every part file for this event, newest-suffix order irrelevant."""
+    """Every part file for this event, PLUS an already-merged file.
+
+    THE MERGED FILE IS AN INPUT, NOT JUST AN OUTPUT. A sweep can merge more
+    than once -- the matchable pass finishes hours before the completeness
+    pass that follows it, and its results are worth merging immediately.
+    Excluding `poly_rpc_raw_gz` here meant the second merge read only the new
+    parts and then `tmp.replace(out)` overwrote the first merge's output,
+    silently discarding every log it held. Reading it back in makes a merge
+    additive: the dedupe on (transactionHash, logIndex) already handles it
+    appearing alongside parts whose logs it contains.
+    """
     stem = ev.poly_rpc_raw_jsonl.stem          # ...orderfilled_<cond>
-    return sorted(q for q in ev.raw_dir.glob(stem + ".*.jsonl.gz")
-                  if q != ev.poly_rpc_raw_gz)
+    parts = sorted(q for q in ev.raw_dir.glob(stem + ".*.jsonl.gz")
+                   if q != ev.poly_rpc_raw_gz)
+    if ev.poly_rpc_raw_gz.exists():
+        parts.insert(0, ev.poly_rpc_raw_gz)
+    return parts
 
 
 def merge(ev, apply_it):
@@ -132,7 +163,11 @@ def merge(ev, apply_it):
     fh = gzip.open(tmp, "wt", encoding="utf-8") if apply_it else None
     try:
         for p in parts:
-            sfx = p.name.split(".")[-3]        # <stem>.<suffix>.jsonl.gz
+            # <stem>.<suffix>.jsonl.gz -> suffix. The already-merged file is
+            # <stem>.jsonl.gz and has no suffix field, so [-3] would return a
+            # slice of the condition hex and collide in `reach`.
+            sfx = ("merged" if p == ev.poly_rpc_raw_gz
+                   else p.name.split(".")[-3])
             top = None
             try:
                 with gzip.open(p, "rt", encoding="utf-8") as src:
@@ -181,8 +216,11 @@ def merge(ev, apply_it):
         # Only now replace the real file, so a crash mid-merge cannot leave a
         # short raw file that later looks complete.
         tmp.replace(out)
-        for p in parts:
-            p.unlink()
+        for q in parts:
+            # `out` has just been replaced by the merge that read it; deleting
+            # it here would delete the merge itself.
+            if q != out:
+                q.unlink()
     return {"slug": ev.slug, "parts": len(parts), "kept": kept, "dups": dup,
             "lo": lo, "hi": hi, "out": out, "reach": reach,
             "truncated": truncated}

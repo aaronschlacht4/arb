@@ -21,8 +21,11 @@ So this supervises instead of waiting:
 
     python scripts/supervise_poly_sweep.py          # run detached
 """
+import csv
+import io
 import json
 import os
+import re
 import pathlib
 import subprocess
 import sys
@@ -101,6 +104,81 @@ def claim_pidfile():
     return pf
 
 
+# A worker's command line, as opposed to a command that merely NAMES one.
+# `arb.py` and `fetch-poly-rpc` must be adjacent: a shell pipeline grepping
+# the sweep's logs quotes the second string but never follows the first with
+# it, and that distinction is the whole difference between a warning worth
+# reading and one that fires every minute.
+WORKER_CMD = re.compile(r"arb\.py[\"\s]+fetch-poly-rpc")
+
+
+def all_scan_pids():
+    """Every fetch-poly-rpc WORKER on this machine, by PID.
+
+    MATCHES ON THE COMMAND LINE, NOT THE IMAGE NAME. Every attempt to find
+    these by name failed silently -- `tasklist /FI "IMAGENAME eq python.exe"`
+    and `Get-Process python` both reported nothing while eleven workers were
+    demonstrably advancing their checkpoints -- because the Windows Store
+    Python runs as `python3.11.exe`. An enumeration that answers "none" when
+    the truth is "nine" is worse than no check at all.
+
+    BUT THE MATCH MUST BE THE INVOCATION, NOT THE WORDS. Filtering for a
+    command line merely CONTAINING "fetch-poly-rpc" reported a foreign worker
+    every single poll, with a different pid each time: it was catching the
+    shell pipelines inspecting the sweep, and the PowerShell query itself,
+    because those command lines quote the string too. A warning that fires
+    falsely once a minute is worse than no warning, because it trains you to
+    ignore the one that matters. So the enumeration is unfiltered and the
+    matching happens HERE, requiring `arb.py fetch-poly-rpc` adjacently --
+    which a command that merely talks about the sweep does not have.
+    """
+    ps = ("Get-CimInstance Win32_Process | "
+          "Select-Object ProcessId,CommandLine | "
+          "ConvertTo-Csv -NoTypeInformation")
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
+            capture_output=True, text=True, timeout=90).stdout
+    except Exception:
+        return None                      # cannot tell; say so, do not guess
+    pids = set()
+    for row in csv.reader(io.StringIO(out)):
+        if len(row) < 2 or not row[0].isdigit():
+            continue
+        if WORKER_CMD.search(row[1] or ""):
+            pids.add(int(row[0]))
+    return pids
+
+
+def warn_about_foreign_workers(mine):
+    """Report scan processes this supervisor did not launch.
+
+    This cost three days. An `orchestrate.py` from an earlier run stayed
+    alive from 2026-11-27 and kept relaunching eleven workers against a
+    manifest that had since been replaced. They wrote valid logs, so nothing
+    looked broken -- but the endpoint caps AGGREGATE throughput, so they were
+    taking roughly half of it the whole time, and every rate measured here
+    was measured against that handicap. It is also why raising the worker
+    count from 11 to 24 bought only 8%: the real count was about 20 to 33.
+
+    The pidfile cannot catch this. It only stops a second copy of THIS
+    script; orchestrate.py predates it and never honoured it.
+    """
+    pids = all_scan_pids()
+    if pids is None:
+        log("NOTE could not enumerate scan processes, so foreign workers "
+            "cannot be ruled out")
+        return
+    foreign = pids - set(mine)
+    if foreign:
+        log("WARNING " + str(len(foreign)) + " fetch-poly-rpc process(es) "
+            "this supervisor did not launch are running (pids "
+            + ", ".join(str(x) for x in sorted(foreign)) + "). They share the "
+            "endpoint's data cap, so this sweep is slower than it reports and "
+            "their coverage is tracked by nothing. Stop them unless you "
+            "started them deliberately.")
+
+
 def alive(pid):
     out = subprocess.run(
         ["tasklist", "/FI", "PID eq " + str(pid), "/NH"],
@@ -146,6 +224,7 @@ def run_phase(label, range_file, event_file, only=None):
                     log(label + ": " + i + " exited (rc " + str(p.returncode)
                         + ") short of its end -- relaunching")
                 procs[i] = launch(i, a, b, events, label, only)
+        warn_about_foreign_workers([q.pid for q in procs.values()])
         swept = sum(min(max((ckpt_next(i) or a) - a, 0), b - a + 1)
                     for i, a, b in rs)
         total = sum(b - a + 1 for i, a, b in rs)
