@@ -35,9 +35,16 @@ SWEEP = ROOT / "cache" / "poly_sweep"
 # work must be measured over those intervals. Measuring the whole span would
 # count 12.2M deliberately skipped blocks as outstanding and report a phase
 # that is nearly done as barely started.
+# The deferred phase is listed so its rate can be measured, but it is NOT
+# part of the headline: it sweeps blocks that cannot change a matched pair,
+# so folding its 178M logs into "percent done" buried the figure that
+# matters. DEFERRED names it; totals() leaves such phases out.
 PHASES = [("main", "rebal_ranges_r.txt", "density.json", None),
           ("neg", "neg_matchable.txt", "neg_density.json",
-           "neg_matchable_ivals.txt")]
+           "neg_matchable_ivals.txt"),
+          ("negfull", "neg_deferred_spans.txt", "neg_density.json",
+           "neg_deferred.txt")]
+DEFERRED = {"negfull"}
 
 
 def ranges(name):
@@ -195,7 +202,7 @@ def totals(phases):
     # most that can honestly be combined.
     byunit = {}
     for p in phases:
-        if p["calibrated"]:
+        if p["calibrated"] and p["label"] not in DEFERRED:
             byunit.setdefault(p["unit"], []).append(p)
     cal = max(byunit.values(), key=lambda g: len(g)) if byunit else []
     wd = sum(r["wdone"] for p in cal for r in p["rows"])
@@ -242,6 +249,8 @@ def main():
     wd, wl, bd, bl = totals(phases)
     units = {}
     for p in phases:
+        if p["label"] in DEFERRED:
+            continue
         units.setdefault(p["unit"] if p["calibrated"] else None,
                          []).append(p["label"])
     biggest = max((g for u, g in units.items() if u), key=len, default=[])

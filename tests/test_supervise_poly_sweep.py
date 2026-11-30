@@ -74,3 +74,46 @@ class Finished(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScannedBlocks(unittest.TestCase):
+    """Progress must count blocks FETCHED, not distance travelled.
+
+    The deferred phase reported 14.2M blocks outstanding against a true 6.3M,
+    because a span with an --only list contains intervals the worker skips and
+    those were counted as work. This is the same error the fetcher's own
+    progress line had: with --only, blk_hi minus start_block counts every
+    skipped block as done and shows a job nearly finished while most of its
+    segments are untouched.
+    """
+
+    WANT = [(0, 99), (200, 299), (1_000, 1_099)]
+
+    def test_no_only_list_counts_the_whole_span(self):
+        self.assertEqual(sp.scanned_blocks(0, 300, None), 300)
+
+    def test_skipped_blocks_are_not_counted(self):
+        self.assertEqual(sp.scanned_blocks(0, 300, self.WANT), 200)
+
+    def test_a_partial_prefix_counts_only_what_it_reached(self):
+        self.assertEqual(sp.scanned_blocks(0, 250, self.WANT), 150)
+
+    def test_a_span_starting_mid_interval_is_clipped(self):
+        self.assertEqual(sp.scanned_blocks(50, 300, self.WANT), 150)
+
+    def test_a_span_covering_no_interval_is_zero(self):
+        self.assertEqual(sp.scanned_blocks(400, 900, self.WANT), 0)
+
+    def test_an_empty_range_is_zero_not_negative(self):
+        self.assertEqual(sp.scanned_blocks(300, 300, self.WANT), 0)
+        self.assertEqual(sp.scanned_blocks(300, 100, self.WANT), 0)
+        self.assertEqual(sp.scanned_blocks(300, 100, None), 0)
+
+    def test_the_total_equals_the_sum_of_its_parts(self):
+        """A progress figure that is not additive over the split is useless."""
+        whole = sp.scanned_blocks(0, 1_100, self.WANT)
+        parts = (sp.scanned_blocks(0, 150, self.WANT)
+                 + sp.scanned_blocks(150, 500, self.WANT)
+                 + sp.scanned_blocks(500, 1_100, self.WANT))
+        self.assertEqual(whole, parts)
+        self.assertEqual(whole, 300)

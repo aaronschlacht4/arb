@@ -203,8 +203,18 @@ def launch(i, a, b, events, label, only=None):
     return p
 
 
+def scanned_blocks(a, b, want):
+    """Blocks in [a, b) a worker actually fetches, given its --only list."""
+    if want is None:
+        return max(b - a, 0)
+    return sum(max(min(y + 1, b) - max(x, a), 0) for x, y in want)
+
+
 def run_phase(label, range_file, event_file, only=None):
     rs = ranges(range_file)
+    want = None
+    if only:
+        want = sorted((a, b) for _, a, b in ranges(only))
     events = (SWEEP / event_file).read_text().split()
     log(label + ": " + str(len(rs)) + " range(s) over " + str(len(events))
         + " market(s)")
@@ -225,9 +235,15 @@ def run_phase(label, range_file, event_file, only=None):
                         + ") short of its end -- relaunching")
                 procs[i] = launch(i, a, b, events, label, only)
         warn_about_foreign_workers([q.pid for q in procs.values()])
-        swept = sum(min(max((ckpt_next(i) or a) - a, 0), b - a + 1)
+        # Count only blocks a worker will actually FETCH. With --only, the
+        # span includes intervals the worker skips, and counting those made
+        # this phase report 14.2M blocks outstanding against a true 6.3M --
+        # the same mistake the fetcher's own progress line had, where
+        # distance travelled was read as work done.
+        swept = sum(scanned_blocks(a, min(max(ckpt_next(i) or a, a), b + 1),
+                                   want)
                     for i, a, b in rs)
-        total = sum(b - a + 1 for i, a, b in rs)
+        total = sum(scanned_blocks(a, b + 1, want) for i, a, b in rs)
         log(label + ": " + str(len(rs) - len(todo)) + "/" + str(len(rs))
             + " done, " + format(swept, ",") + "/" + format(total, ",")
             + " blocks (" + format(100.0 * swept / total, ".1f") + "%)")
