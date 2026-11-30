@@ -240,8 +240,15 @@ def main():
             reach[k] = max(reach.get(k, 0), v)
         for k, why in r["truncated"]:
             trunc[k] = why
+        # An event can legitimately keep ZERO logs: a market whose token ids
+        # never appear in the swept range leaves lo/hi as None. That is a
+        # finding to report, not a crash -- formatting None killed this report
+        # after four events, which also discarded the merge of every event
+        # after it in the same run.
+        span = ("no logs in range" if r["lo"] is None
+                else f"{r['lo']:,}..{r['hi']:,}")
         print(f"{r['slug']:<28}{r['parts']:>6}{r['kept']:>12,}{r['dups']:>8,}"
-              f"  {r['lo']:,}..{r['hi']:,}")
+              f"  {span}")
     print(f"\n{done} event(s) {'merged' if args.apply else 'would be merged'}")
 
     if trunc:

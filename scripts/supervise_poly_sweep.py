@@ -32,9 +32,19 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SWEEP = ROOT / "cache" / "poly_sweep"
 POLL = 60
 
+# (label, span manifest, event list, --only interval list or None).
+#
+# The neg phase runs in TWO passes. The first scans only blocks where a Kalshi
+# trade falls within window_seconds, which is 5.9x less data and therefore
+# 5.9x less time, because the endpoint caps data volume and not request rate.
+# The second sweeps everything the first skipped, so the tape still ends up
+# complete over each market's whole on-chain life -- the saving is in the
+# ORDER, not in dropping anything. The matching result lands in hours; the
+# completeness pass can take as long as it likes.
 PHASES = [
-    ("main", "rebal_ranges_r.txt", "main_events.txt"),
-    ("neg", "neg_ranges.txt", "neg_events.txt"),
+    ("main", "rebal_ranges_r.txt", "main_events.txt", None),
+    ("neg", "neg_matchable.txt", "neg_events.txt", "neg_matchable_ivals.txt"),
+    ("negfull", "neg_deferred_spans.txt", "neg_events.txt", "neg_deferred.txt"),
 ]
 
 
@@ -98,9 +108,11 @@ def alive(pid):
     return str(pid) in out
 
 
-def launch(i, a, b, events, label):
+def launch(i, a, b, events, label, only=None):
     cmd = [sys.executable, "arb.py", "fetch-poly-rpc", *events,
            "--start", str(a), "--end", str(b), "--suffix", "." + i]
+    if only:
+        cmd += ["--only", str(SWEEP / only)]
     # Append, never truncate: a relaunch must not erase the diagnostics that
     # explain why the previous attempt stopped.
     out = (SWEEP / ("sw_" + i + ".log")).open("a", encoding="utf-8")
@@ -113,7 +125,7 @@ def launch(i, a, b, events, label):
     return p
 
 
-def run_phase(label, range_file, event_file):
+def run_phase(label, range_file, event_file, only=None):
     rs = ranges(range_file)
     events = (SWEEP / event_file).read_text().split()
     log(label + ": " + str(len(rs)) + " range(s) over " + str(len(events))
@@ -133,7 +145,7 @@ def run_phase(label, range_file, event_file):
                 if p is not None:
                     log(label + ": " + i + " exited (rc " + str(p.returncode)
                         + ") short of its end -- relaunching")
-                procs[i] = launch(i, a, b, events, label)
+                procs[i] = launch(i, a, b, events, label, only)
         swept = sum(min(max((ckpt_next(i) or a) - a, 0), b - a + 1)
                     for i, a, b in rs)
         total = sum(b - a + 1 for i, a, b in rs)
@@ -146,13 +158,23 @@ def run_phase(label, range_file, event_file):
 def main():
     pf = claim_pidfile()
     try:
-        for label, rf, ef in PHASES:
-            run_phase(label, rf, ef)
-        log("BOTH SWEEPS COMPLETE -- next: "
+        for label, rf, ef, only in PHASES:
+            run_phase(label, rf, ef, only)
+            if label == "neg":
+                # Say it HERE, not at the very end. After this phase every
+                # block that can produce a matched pair has been swept, so
+                # the arbitrage results are complete and worth running; the
+                # 'negfull' phase that follows only fills in blocks that
+                # cannot change a match, and it takes far longer.
+                log("MATCHABLE COVERAGE COMPLETE -- every block where a "
+                    "Kalshi trade falls within window_seconds is swept. The "
+                    "match results are final now; 'negfull' only completes "
+                    "the tape outside those windows.")
+        log("ALL SWEEPS COMPLETE -- next: "
             "python scripts/finish_poly_sweep.py --ranges "
             "cache/poly_sweep/main_covered.txt "
             "cache/poly_sweep/rebal_ranges_r.txt --apply   "
-            "(then the same for neg_ranges.txt), then clean-poly-rpc and "
+            "(then the same for the neg manifests), then clean-poly-rpc and "
             "verify-poly-onchain for each event")
     finally:
         try:

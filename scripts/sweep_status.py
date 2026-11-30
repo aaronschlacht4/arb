@@ -30,8 +30,16 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SWEEP = ROOT / "cache" / "poly_sweep"
 
-PHASES = [("main", "rebal_ranges_r.txt", "density.json"),
-          ("neg", "neg_ranges.txt", "neg_density.json")]
+# (label, span manifest, density probes, --only interval list or None).
+# A phase with an only-list scans just the intervals inside each span, so its
+# work must be measured over those intervals. Measuring the whole span would
+# count 12.2M deliberately skipped blocks as outstanding and report a phase
+# that is nearly done as barely started.
+PHASES = [("main", "rebal_ranges_r.txt", "density.json", None),
+          ("neg", "neg_matchable.txt", "neg_density.json",
+           "neg_matchable_ivals.txt"),
+          ("negfull", "neg_deferred_spans.txt", "neg_density.json",
+           "neg_deferred.txt")]
 
 
 def ranges(name):
@@ -121,21 +129,53 @@ def crashes():
     return out
 
 
+def only_intervals(name):
+    """The intervals a phase actually scans, or None if it scans everything."""
+    if not name:
+        return None
+    p = SWEEP / name
+    if not p.exists():
+        return None
+    out = []
+    for line in p.read_text().splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            _, a, b = line.split()[:3]
+            out.append((int(a), int(b)))
+    return sorted(out) or None
+
+
+def clip(ivs, a, b):
+    """The part of `ivs` inside [a, b)."""
+    if ivs is None:
+        return [(a, b)] if b > a else []
+    out = []
+    for x, y in ivs:
+        x, y = max(x, a), min(y + 1, b)
+        if x < y:
+            out.append((x, y))
+    return out
+
+
 def snapshot():
     """(per-phase rows, totals) of work done/left and blocks done/left."""
     phases = []
-    for label, rfile, dfile in PHASES:
+    for label, rfile, dfile, ofile in PHASES:
         rs = ranges(rfile)
         if not rs:
             continue
         dens, unit = density_fn(dfile)
+        ivs = only_intervals(ofile)
         rows = []
         for i, a, b in rs:
             nb = min(max(ckpt_next(i) or a, a), b + 1)
+            dn = clip(ivs, a, nb)
+            lf = clip(ivs, nb, b + 1)
             rows.append({
                 "id": i, "lo": a, "hi": b, "at": nb,
-                "wdone": work(dens, a, nb), "wleft": work(dens, nb, b + 1),
-                "bdone": nb - a, "bleft": b + 1 - nb,
+                "wdone": sum(work(dens, x, y) for x, y in dn),
+                "wleft": sum(work(dens, x, y) for x, y in lf),
+                "bdone": sum(y - x for x, y in dn),
+                "bleft": sum(y - x for x, y in lf),
                 "done": nb > b,
             })
         phases.append({"label": label, "rows": rows, "unit": unit,

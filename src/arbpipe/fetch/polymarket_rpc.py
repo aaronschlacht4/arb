@@ -284,6 +284,12 @@ def main() -> None:
                     help="initial block chunk size")
     ap.add_argument("--suffix", default="",
                     help="output-file suffix for parallel range workers")
+    ap.add_argument("--only", default=None,
+                    help="manifest of '<id> <lo> <hi>' intervals to scan "
+                         "INSIDE --start/--end; blocks outside them are "
+                         "skipped. Used to scan only where a Kalshi trade "
+                         "falls within window_seconds, which cuts the "
+                         "neg-risk phase's data by 5.9x.")
     ap.add_argument("--window", action="store_true",
                     help="derive the range from each event's matched window "
                          "(start_ts/end_ts), or the extent of its Polymarket "
@@ -364,34 +370,64 @@ def main() -> None:
         start = ck["next_block"]
         print(f"Resuming from checkpoint at block {start:,}")
 
+    # The SEGMENTS this worker will actually fetch. Without --only that is
+    # one contiguous run; with it, only the sub-intervals where a match is
+    # possible. Everything downstream -- the checkpoint, the progress
+    # percentage, the ETA -- is computed over these, so a skipped block is
+    # never counted as scanned and never counted as outstanding either.
+    segments = [(start, end_block)]
+    if args.only:
+        want = []
+        for line in Path(args.only).read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                _, a, b = line.split()[:3]
+                want.append((int(a), int(b)))
+        segments = []
+        for a, b in sorted(want):
+            a, b = max(a, start), min(b, end_block)
+            if a <= b:
+                segments.append((a, b))
+        skipped = (end_block - start + 1) - sum(b - a + 1
+                                                for a, b in segments)
+        print(f"--only {Path(args.only).name}: {len(segments)} segment(s), "
+              f"{sum(b - a + 1 for a, b in segments):,} blocks to scan, "
+              f"{skipped:,} skipped")
+
     handles = {e.slug: gzip.open(out_for(e), "at", encoding="utf-8")
                for e in evs}
     matched = {e.slug: 0 for e in evs}
-    total_blocks = end_block - start_block + 1
+    total_blocks = sum(b - a + 1 for a, b in segments) or 1
+    done_before = 0
     t0 = time.time()
     try:
-        for blk_lo, blk_hi, logs in get_logs_adaptive(
-                url, start, end_block, args.span, exchange):
-            for log in logs:
-                slugs = route_log(log, owners)
-                if not slugs:
-                    continue
-                line = json.dumps(log) + "\n"
-                for slug in slugs:
-                    handles[slug].write(line)
-                    matched[slug] += 1
-            for h in handles.values():
-                h.flush()
-            write_checkpoint(ckpt_path, {
-                "next_block": blk_hi + 1, "matched": matched,
-                "slugs": [e.slug for e in evs]})
-            done = blk_hi - start_block + 1
-            pct = 100.0 * done / total_blocks
-            rate = done / max(1e-9, time.time() - t0)
-            eta = (total_blocks - done) / max(1e-9, rate) / 60
-            tot = sum(matched.values())
-            print(f"  blocks {blk_lo}-{blk_hi}  ({pct:5.1f}%)  "
-                  f"matched={tot}  ~{eta:.0f}min left", flush=True)
+        for seg_lo, seg_hi in segments:
+            for blk_lo, blk_hi, logs in get_logs_adaptive(
+                    url, seg_lo, seg_hi, args.span, exchange):
+                for log in logs:
+                    slugs = route_log(log, owners)
+                    if not slugs:
+                        continue
+                    line = json.dumps(log) + "\n"
+                    for slug in slugs:
+                        handles[slug].write(line)
+                        matched[slug] += 1
+                for h in handles.values():
+                    h.flush()
+                write_checkpoint(ckpt_path, {
+                    "next_block": blk_hi + 1, "matched": matched,
+                    "slugs": [e.slug for e in evs]})
+                # Progress counts SCANNED blocks, not distance travelled.
+                # With --only, blk_hi - start_block would count every skipped
+                # block as done and report a job nearly finished while most
+                # of its segments are still untouched.
+                done = done_before + (blk_hi - seg_lo + 1)
+                pct = 100.0 * done / total_blocks
+                rate = done / max(1e-9, time.time() - t0)
+                eta = (total_blocks - done) / max(1e-9, rate) / 60
+                tot = sum(matched.values())
+                print(f"  blocks {blk_lo}-{blk_hi}  ({pct:5.1f}%)  "
+                      f"matched={tot}  ~{eta:.0f}min left", flush=True)
+            done_before += seg_hi - seg_lo + 1
     finally:
         for h in handles.values():
             h.close()
