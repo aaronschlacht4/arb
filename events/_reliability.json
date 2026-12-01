@@ -1,25 +1,5 @@
 [
   {
-    "slug": "presidential-2024-v2",
-    "grade": "SOLID",
-    "net": 3085333.431000948,
-    "kalshi_source": "published reports",
-    "kalshi_trades": 288801,
-    "kalshi_recovered": 1307,
-    "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": true,
-    "overlap_days": 32,
-    "worst_liquid_gap": 0.043,
-    "established": [
-      "Kalshi from published reports (+1,307 trades the API omits)",
-      "Polymarket from dataapi, checked against the chain over the matched window",
-      "no liquid day exceeds 0.12 (worst 0.043)"
-    ],
-    "caution": [],
-    "severe": []
-  },
-  {
     "slug": "presidential-2024",
     "grade": "SOLID",
     "net": 3085158.12200319,
@@ -74,26 +54,6 @@
     "established": [
       "Kalshi from published reports (+103 trades the API omits)",
       "Polymarket from subgraph, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
-      "no liquid day exceeds 0.12 (worst 0.066)"
-    ],
-    "caution": [],
-    "severe": []
-  },
-  {
-    "slug": "popvote-2024-v2",
-    "grade": "SOLID",
-    "net": 490889.95499997307,
-    "kalshi_source": "published reports",
-    "kalshi_trades": 37583,
-    "kalshi_recovered": 103,
-    "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
-    "overlap_days": 36,
-    "worst_liquid_gap": 0.0662,
-    "established": [
-      "Kalshi from published reports (+103 trades the API omits)",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
       "no liquid day exceeds 0.12 (worst 0.066)"
     ],
     "caution": [],

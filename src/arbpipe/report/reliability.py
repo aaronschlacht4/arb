@@ -215,6 +215,59 @@ def grade(slug, flags):
             "established": reasons, "caution": caution, "severe": severe}
 
 
+def dedupe(rows):
+    """(kept, dropped) -- one row per DISTINCT MARKET, not per directory.
+
+    Four event directories are really two markets: popvote-2024 and
+    popvote-2024-v2 share a condition id, as do presidential-2024 and
+    presidential-2024-v2. They are not near-duplicates; the merged tapes come
+    out byte-identical in count (48,942 logs, 12,410 dups, same block span),
+    because they are the same chain data read twice under two names.
+
+    Summing Net over directories therefore counted those two markets twice
+    and presented the total as if it rested on 38 independent results. There
+    WAS a note saying so, which is not the same as not doing it: a reader who
+    sums the column still gets the wrong number, and the note names its
+    examples by hand so a third duplicate would not appear in it.
+
+    Grouping is by condition id, read from event.json rather than guessed
+    from the '-v2' in a slug -- a naming convention is not evidence, and the
+    next duplicate may not be named that way.
+
+    WHICH COPY SURVIVES IS CHOSEN BY EVIDENCE, not by name. The copy with an
+    on-chain tape and the more complete Kalshi tape is kept, because the
+    grade is a statement about how well established the result is and the
+    richer copy is the one that claim is true of: presidential-2024 holds the
+    RPC tape, presidential-2024-v2 only a Data API one.
+    """
+    groups = {}
+    for r in rows:
+        try:
+            cid = (load_event(r["slug"]).poly_condition_id or "").lower()
+        except Exception:
+            cid = ""
+        groups.setdefault(cid or f"__{r['slug']}", []).append(r)
+
+    def evidence(r):
+        return (bool(r["poly_chain_verified"]),
+                r["poly_source"] == "rpc",
+                r["kalshi_source"] == "published reports",
+                r["kalshi_trades"] or 0,
+                r["overlap_days"] or 0)
+
+    kept, dropped = [], []
+    for cid, g in groups.items():
+        if len(g) == 1:
+            kept.append(g[0])
+            continue
+        best = max(sorted(g, key=lambda r: r["slug"]), key=evidence)
+        kept.append(best)
+        for r in g:
+            if r is not best:
+                dropped.append((r, best["slug"], cid))
+    return kept, dropped
+
+
 def main():
     ap = argparse.ArgumentParser(description="per-event reliability grade")
     ap.add_argument("slugs", nargs="*")
@@ -228,6 +281,8 @@ def main():
     rows = [r for r in (grade(s, flags) for s in slugs) if r]
     order = {"SOLID": 0, "NO OVERLAP": 1, "CAUTION": 2,
              "UNRELIABLE": 3}
+    # One row per distinct market before anything is summed or counted.
+    rows, dropped = dedupe(rows)
     rows.sort(key=lambda r: (order[r["grade"]], -abs(r["net"])))
 
     hdr = (f"{'event':<28}{'grade':<11}{'Net':>15}  {'kalshi source':<26}"
@@ -247,8 +302,18 @@ def main():
     for g in order:
         tot = sum(r["net"] for r in by[g])
         print(f"{g:<12} {len(by[g]):>3} events   Net {tot:>16,.2f}")
-    print("\n(Net totals double-count any market pair collected twice, e.g. "
-          "presidential-2024 and -v2.)")
+    if dropped:
+        # Named, not silently absent. A duplicate dropped without a word
+        # looks like a market that was never collected at all.
+        plural = "y" if len(dropped) == 1 else "ies"
+        print(f"\n{len(dropped)} duplicate director{plural} excluded from the "
+              f"totals above -- same condition id, so the same market "
+              f"collected twice under two names:")
+        for r, keeper, cid in sorted(dropped, key=lambda d: d[0]["slug"]):
+            print(f"  {r['slug']:<28} duplicate of {keeper:<22}"
+                  f"condition {cid[:12]}...")
+        print(f"  {len(rows)} distinct market(s) in the totals, from "
+              f"{len(rows) + len(dropped)} directories.")
 
     for g in ("UNRELIABLE", "CAUTION"):
         for r in by[g]:
