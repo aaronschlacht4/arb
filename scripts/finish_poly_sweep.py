@@ -26,6 +26,7 @@ be passed. Without `--apply` it reports and changes nothing.
 """
 
 import argparse
+import codecs
 import gzip
 import json
 import zlib
@@ -167,43 +168,90 @@ def gz_lines(path, damage):
     `damage` collects one entry per member that would not decompress, so the
     caller can still report the part as damaged even when everything was
     recovered.
+
+    IT READS IN CHUNKS and never holds the file, or a whole member, in memory.
+    presidential-2024's tape is 4.38M logs and decompressing one member of it
+    in one piece is a MemoryError -- which killed the merge for that event,
+    one of only two whose Net comes from the chain. `gzip.open` streamed, so
+    anything replacing it has to stream too.
     """
-    data = path.read_bytes()
-    pos, step = 0, 1 << 20
-    while pos < len(data):
-        d = zlib.decompressobj(16 + zlib.MAX_WBITS)
-        out, i, broke = b"", pos, False
-        while i < len(data) and not d.eof:
-            try:
-                out += d.decompress(data[i:i + step])
-            except zlib.error:
-                broke = True
+    MAGIC = b"\x1f\x8b\x08"
+    CHUNK = 1 << 18
+    dec = codecs.getincrementaldecoder("utf-8")("ignore")
+    with path.open("rb") as fh:
+        pending = b""               # raw bytes read but not yet decompressed
+        tail = ""                   # a line split across chunks or members
+        eof_file = False
+        while True:
+            d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            broke = False
+            # Whether this member was ever fed anything. Without it, the
+            # clean end of a file looks like damage: the loop opens one more
+            # decompressor, reads zero bytes, and that fresh object has not
+            # reached eof -- so every sound part was reported damaged, which
+            # would send the sweep off to re-scan ranges that are complete.
+            got_input = False
+            while not d.eof:
+                if not pending:
+                    pending = fh.read(CHUNK)
+                    if not pending:
+                        eof_file = True
+                        break
+                got_input = True
+                try:
+                    out = d.decompress(pending)
+                except zlib.error:
+                    broke = True
+                    break
+                # Non-empty only once this member has ended; everything else
+                # was consumed.
+                pending = d.unused_data
+                if out:
+                    # Strip the carriage returns by hand: the fetcher writes
+                    # its parts in text mode on Windows, so every record ends
+                    # "\r\n". `gzip.open` undid that invisibly and reading the
+                    # bytes does not. Leaving the "\r" on means the merge
+                    # writes "}\r" + "\n", text mode expands it to "}\r\r\n",
+                    # and the tape reads back as one record followed by one
+                    # BLANK line -- which the cleaner hands to json.loads.
+                    # Normalise BOTH "\r\n" and a lone "\r" to "\n". Handling
+                    # only "\r\n" is not enough and the reason is nasty: a
+                    # tape already written as "}\r\r\n" becomes "}\r", the
+                    # merge writes "}\r" + "\n", text mode expands it to
+                    # "}\r\r\n" again, and the damage survives every re-merge.
+                    tail += (dec.decode(out).replace("\r\n", "\n")
+                             .replace("\r", "\n"))
+                    if "\n" in tail:
+                        *done, tail = tail.split("\n")
+                        for line in done:
+                            if line.strip():
+                                yield line
+            if broke or (got_input and not d.eof):
+                # The tail of a half-written member is a half-written line.
+                damage.append(path.name)
+                tail = ""
+            if broke:
+                # Resync: find the next member header. Search a bounded,
+                # sliding window so a damaged 4GB part cannot be read into
+                # memory to look for it.
+                window = pending[1:] if pending else b""
+                found = -1
+                while True:
+                    found = window.find(MAGIC)
+                    if found >= 0:
+                        pending = window[found:]
+                        break
+                    more = fh.read(CHUNK)
+                    if not more:
+                        return
+                    window = window[-2:] + more
+                if found < 0:
+                    return
+            elif eof_file and not pending:
                 break
-            i += step
-        if not broke and not d.eof:
-            try:
-                out += d.flush()
-            except zlib.error:
-                broke = True
-        text = out.decode("utf-8", "ignore").split("\n")
-        if broke or not d.eof:
-            # The tail of a half-written member is a half-written line.
-            damage.append(path.name)
-            text = text[:-1]
-        for line in text:
+        for line in tail.split("\n"):
             if line.strip():
                 yield line
-        if broke:
-            nxt = data.find(b"\x1f\x8b\x08", pos + 1)
-            if nxt < 0:
-                return
-            pos = nxt
-        else:
-            # `i` ran past the end of the file on the last chunk, so clamp it
-            # to what was actually fed before subtracting the leftovers --
-            # otherwise the next member starts at a byte offset that is simply
-            # wrong, and every member after the first is skipped.
-            pos = min(i, len(data)) - len(d.unused_data)
 
 
 def merge(ev, apply_it):
@@ -218,7 +266,12 @@ def merge(ev, apply_it):
     damaged = set()     # parts we must NOT delete: they are the only copy
     out = ev.poly_rpc_raw_gz
     tmp = out.with_suffix(".gz.part")
-    fh = gzip.open(tmp, "wt", encoding="utf-8") if apply_it else None
+    # newline="" keeps text mode from turning each "\n" into os.linesep. On
+    # Windows that translation is what let one stray "\r" double every line
+    # in the tape, so the tape is written LF-only and the class is closed at
+    # the source rather than only cleaned up on the way in.
+    fh = (gzip.open(tmp, "wt", encoding="utf-8", newline="")
+          if apply_it else None)
     try:
         for p in parts:
             # <stem>.<suffix>.jsonl.gz -> suffix. The already-merged file is

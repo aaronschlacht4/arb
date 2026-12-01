@@ -82,19 +82,19 @@
   {
     "slug": "maduro-out-jan2026",
     "grade": "SOLID",
-    "net": 101383.06699999911,
+    "net": 101248.61899999925,
     "kalshi_source": "published reports",
     "kalshi_trades": 9431,
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 23,
-    "worst_liquid_gap": 0.1127,
+    "worst_liquid_gap": 0.1095,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
-      "no liquid day exceeds 0.12 (worst 0.113)"
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order",
+      "no liquid day exceeds 0.12 (worst 0.110)"
     ],
     "caution": [],
     "severe": []
@@ -262,19 +262,19 @@
   {
     "slug": "dni-gabbard",
     "grade": "SOLID",
-    "net": 47527.22200000068,
+    "net": 47485.062000000704,
     "kalshi_source": "published reports",
     "kalshi_trades": 19370,
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 90,
-    "worst_liquid_gap": 0.0874,
+    "worst_liquid_gap": 0.0813,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
-      "no liquid day exceeds 0.12 (worst 0.087)"
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order",
+      "no liquid day exceeds 0.12 (worst 0.081)"
     ],
     "caution": [],
     "severe": []
@@ -342,19 +342,19 @@
   {
     "slug": "us-recession-2025",
     "grade": "SOLID",
-    "net": 25938.254999998084,
+    "net": 25749.34199999849,
     "kalshi_source": "published reports",
     "kalshi_trades": 16432,
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 357,
-    "worst_liquid_gap": 0.081,
+    "worst_liquid_gap": 0.0788,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market",
-      "no liquid day exceeds 0.12 (worst 0.081)"
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order",
+      "no liquid day exceeds 0.12 (worst 0.079)"
     ],
     "caution": [],
     "severe": []
@@ -542,18 +542,18 @@
   {
     "slug": "tiktok-ban-may2025",
     "grade": "CAUTION",
-    "net": 76271.08199999828,
+    "net": 75786.36199999557,
     "kalshi_source": "published reports",
     "kalshi_trades": 13117,
     "kalshi_recovered": 0,
     "kalshi_api_tape": true,
-    "poly_source": "dataapi",
-    "poly_chain_verified": false,
+    "poly_source": "rpc",
+    "poly_chain_verified": true,
     "overlap_days": 103,
-    "worst_liquid_gap": 0.1427,
+    "worst_liquid_gap": 0.143,
     "established": [
       "Kalshi matches the published reports exactly",
-      "Polymarket from dataapi, reconciled against Gamma and independently re-walked; the Data API is complete against the chain where that has been measured, but not measured for this market"
+      "Polymarket from the CHAIN itself (CTF-Exchange OrderFilled logs), the settlement record, with a true logIndex fixing within-second order"
     ],
     "caution": [
       "3 liquid day(s) with a cross-venue gap over 0.12 (worst 0.143)"

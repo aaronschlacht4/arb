@@ -297,3 +297,82 @@ class CorruptMemberRecovery(unittest.TestCase):
         self.assertTrue(bad.exists(), "the only copy of the damage was deleted")
         self.assertTrue(r["truncated"])
         _ = js
+
+
+class CrlfParts(unittest.TestCase):
+    """Parts are written in text mode on Windows, so records end "\r\n".
+
+    Reading the bytes instead of using gzip.open exposed that: the "\r" stayed
+    on the line, the merge wrote "}\r" + "\n", text mode expanded it to
+    "}\r\r\n", and every record in the tape was followed by a BLANK line. The
+    cleaner passes each line to json.loads, so the whole pipeline stopped --
+    loudly, which was luck. A tape of 31,980 records had 63,960 lines.
+    """
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+
+    def _crlf_part(self, name, logs):
+        import gzip as gz
+        body = "".join(
+            json.dumps({"transactionHash": tx, "logIndex": "0x0",
+                        "blockNumber": hex(b)}) + "\r\n" for tx, b in logs)
+        p = self.d / name
+        p.write_bytes(gz.compress(body.encode()))
+        return p
+
+    def test_carriage_returns_do_not_become_blank_lines(self):
+        p = self._crlf_part("crlf.jsonl.gz", [("0xa", 100), ("0xb", 101)])
+        got = list(fps.gz_lines(p, []))
+        self.assertEqual(len(got), 2)
+        for line in got:
+            self.assertFalse(line.endswith("\r"), "a stray CR survived")
+            json.loads(line)
+
+    def test_the_merged_tape_has_no_blank_lines(self):
+        import gzip as gz
+        stem = "polymarket_rpc_orderfilled_0xabc"
+
+        class E:
+            slug = "fake"
+            raw_dir = self.d
+            poly_rpc_raw_jsonl = self.d / (stem + ".jsonl")
+            poly_rpc_raw_gz = self.d / (stem + ".jsonl.gz")
+        ev = E()
+        self._crlf_part(f"{stem}.w1.jsonl.gz", [("0xa", 100), ("0xb", 101)])
+        r = fps.merge(ev, True)
+        self.assertEqual(r["kept"], 2)
+        with gz.open(ev.poly_rpc_raw_gz, "rt", encoding="utf-8") as fh:
+            lines = fh.readlines()
+        self.assertEqual([x for x in lines if not x.strip()], [],
+                         "the tape carries blank lines")
+        self.assertEqual(len(lines), 2)
+
+    def test_a_tape_already_doubled_is_repaired_not_perpetuated(self):
+        """The damage must not survive a re-merge.
+
+        A tape written as "}\r\r\n" normalises to "}\r" if only "\r\n" is
+        handled; the merge then writes "}\r" + "\n", text mode expands it back
+        to "}\r\r\n", and every re-merge reproduces the fault exactly. All 37
+        tapes stayed doubled through one such re-merge.
+        """
+        import gzip as gz
+        stem = "polymarket_rpc_orderfilled_0xabc"
+
+        class E:
+            slug = "fake"
+            raw_dir = self.d
+            poly_rpc_raw_jsonl = self.d / (stem + ".jsonl")
+            poly_rpc_raw_gz = self.d / (stem + ".jsonl.gz")
+        ev = E()
+        body = "".join(
+            json.dumps({"transactionHash": tx, "logIndex": "0x0",
+                        "blockNumber": hex(b)}) + "\r\r\n"
+            for tx, b in [("0xa", 100), ("0xb", 101)])
+        ev.poly_rpc_raw_gz.write_bytes(gz.compress(body.encode()))
+        r = fps.merge(ev, True)
+        self.assertEqual(r["kept"], 2)
+        with gz.open(ev.poly_rpc_raw_gz, "rt", encoding="utf-8") as fh:
+            lines = fh.readlines()
+        self.assertEqual(len(lines), 2, f"tape still doubled: {len(lines)}")
+        self.assertEqual([x for x in lines if not x.strip()], [])

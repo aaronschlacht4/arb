@@ -110,9 +110,28 @@ def source_of(path):
     return path.name
 
 
-def one(chain, path, lo, hi, tol):
-    """Compare one API-derived tape against the already-read chain tape."""
+def one(chain, path, lo, hi, tol, edges_unprovable=False):
+    """Compare one API-derived tape against the already-read chain tape.
+
+    `edges_unprovable` says the window IS the chain tape's own extent, because
+    the event has no matched window. That comparison is circular: a chain tape
+    that stops early is then only ever checked inside its own span, so it
+    cannot fail, and the verdict it earns is meaningless where it matters
+    most. trump-visit-china passed COMPLETE this way while its chain tape
+    ended at block 86,126,856 -- the point where that market's trading moved
+    to an exchange this project does not scan -- and the clean verdict then
+    promoted the chain tape to the Net's source and took the event from
+    $9,135.81 to a Net of 0.00 on zero matches.
+
+    So in that case, count what the API tape holds OUTSIDE the chain's extent
+    and refuse to call the tape complete when there is anything there.
+    """
     tape = read_tape(path, lo, hi)
+    outside_rows = outside_txs = 0
+    if edges_unprovable:
+        full = read_tape(path, 0, 1 << 62)
+        outside_rows = full["rows"] - tape["rows"]
+        outside_txs = len(full["txs"] - tape["txs"])
     only_chain = chain["txs"] - tape["txs"]
     only_tape = tape["txs"] - chain["txs"]
 
@@ -140,8 +159,12 @@ def one(chain, path, lo, hi, tol):
     verdict = "COMPLETE" if complete else "INCOMPLETE"
     if complete and off_usdc:
         verdict = "COMPLETE (notional_usd convention differs)"
+    if outside_rows and verdict.startswith("COMPLETE"):
+        verdict = (f"UNPROVEN ({outside_rows:,} API trades lie outside the "
+                   f"chain's own extent, which is the only window available)")
     return {
         "source": source_of(path),
+        "outside_rows": outside_rows, "outside_txs": outside_txs,
         "rows": tape["rows"], "txs": len(tape["txs"]),
         "txs_only_chain": len(only_chain), "txs_only_tape": len(only_tape),
         "sample_only_chain": sorted(only_chain)[:5],
@@ -219,7 +242,9 @@ def compare(slug, tol=0.01, chain_from=None):
         "shares_chain": sum(chain["shares"].values()),
         "yes_notional_chain": sum(chain["yes_notional"].values()),
         "usdc_chain": sum(chain["usdc"].values()),
-        "against": [one(chain, p, lo, hi, tol) for p in others],
+        "against": [one(chain, p, lo, hi, tol,
+                        edges_unprovable=window.startswith("chain extent"))
+                    for p in others],
     }
 
 
@@ -283,6 +308,12 @@ def main():
                 for d, c, t in a[key]:
                     print(f"            {label:<13}{d}  chain {c:>16,.2f}  "
                           f"tape {t:>16,.2f}  ({c - t:>+14,.2f})")
+            if a.get("outside_rows"):
+                print(f"        OUTSIDE the chain's extent: "
+                      f"{a['outside_rows']:,} API trade(s) in "
+                      f"{a['outside_txs']:,} tx(s) -- the chain tape stops "
+                      f"before the API tape does, and with no matched window "
+                      f"there is nothing independent to prove it should")
             print(f"        verdict: {a['verdict']}")
 
     # RECORD the verdicts, rather than let a later reader infer verification

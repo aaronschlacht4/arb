@@ -366,12 +366,44 @@ class Event:
 
         Preferring an existing tape over a re-fetch is deliberate: it keeps the
         archived events byte-reproducible. New events only ever have (2).
+
+        BUT EXISTENCE IS NOT EVIDENCE. A chain tape only outranks the API tape
+        where the chain is actually the fuller record, and `verify-poly-onchain`
+        is what establishes that. Where its ledger says otherwise, the chain
+        tape is skipped and the reason is printed, because the failure is
+        silent in the worst way: trump-visit-china's chain tape stops at the
+        block where that market's trading moved to an exchange this project
+        does not scan, so promoting it on existence alone took the event from
+        a Net of $9,135.81 to 0.00 on zero matches -- a tape covering the
+        wrong fortnight cannot match anything, and nothing in the output says
+        so. A missing ledger changes nothing: unverified is not the same as
+        refuted, and a fresh checkout must behave as before.
         """
-        for p in (self.poly_rpc_clean_csv, self.poly_dataapi_clean_csv,
-                  self.poly_subgraph_clean_csv):
+        if self.poly_rpc_clean_csv.exists() and not self._chain_tape_refuted():
+            return self.poly_rpc_clean_csv
+        for p in (self.poly_dataapi_clean_csv, self.poly_subgraph_clean_csv):
             if p.exists():
                 return p
-        return None
+        # Nothing else to fall back to: a refuted chain tape still beats no
+        # tape at all, and the caller is told which it got.
+        return (self.poly_rpc_clean_csv
+                if self.poly_rpc_clean_csv.exists() else None)
+
+    def _chain_tape_refuted(self):
+        """True only if the verdict ledger explicitly refutes this chain tape."""
+        ledger = EVENTS_DIR / "_poly_onchain.json"
+        if not ledger.exists():
+            return False
+        try:
+            rec = json.loads(ledger.read_text(encoding="utf-8")).get(self.slug)
+        except Exception:
+            return False
+        if not rec or rec.get("complete") is not False:
+            return False
+        why = "; ".join(sorted(rec.get("verdicts", {}).values())) or "not complete"
+        print(f"  NOTE {self.slug}: using the API tape, not the chain tape -- "
+              f"{why}")
+        return True
 
     # --- pipeline outputs ---
     @property

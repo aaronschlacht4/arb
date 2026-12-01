@@ -1,4 +1,22 @@
 {
+  "dni-gabbard": {
+    "chain_borrowed_from": null,
+    "complete": true,
+    "verdicts": {
+      "dataapi": "COMPLETE (notional_usd convention differs)"
+    },
+    "window": "2024-11-15..2025-02-12",
+    "window_kind": "chain extent (no matched window; edges unprovable)"
+  },
+  "maduro-out-jan2026": {
+    "chain_borrowed_from": null,
+    "complete": true,
+    "verdicts": {
+      "dataapi": "COMPLETE (notional_usd convention differs)"
+    },
+    "window": "2025-12-12..2026-01-03",
+    "window_kind": "chain extent (no matched window; edges unprovable)"
+  },
   "presidential-2024": {
     "chain_borrowed_from": null,
     "complete": true,
@@ -25,5 +43,32 @@
     },
     "window": "2024-10-05..2024-11-05",
     "window_kind": "event matched window"
+  },
+  "tiktok-ban-may2025": {
+    "chain_borrowed_from": null,
+    "complete": true,
+    "verdicts": {
+      "dataapi": "COMPLETE (notional_usd convention differs)"
+    },
+    "window": "2024-09-18..2025-01-22",
+    "window_kind": "chain extent (no matched window; edges unprovable)"
+  },
+  "trump-visit-china": {
+    "chain_borrowed_from": null,
+    "complete": false,
+    "verdicts": {
+      "dataapi": "UNPROVEN (12,757 API trades lie outside the chain's own extent, which is the only window available)"
+    },
+    "window": "2026-04-14..2026-04-28",
+    "window_kind": "chain extent (no matched window; edges unprovable)"
+  },
+  "us-recession-2025": {
+    "chain_borrowed_from": null,
+    "complete": true,
+    "verdicts": {
+      "dataapi": "COMPLETE (notional_usd convention differs)"
+    },
+    "window": "2025-01-08..2026-01-01",
+    "window_kind": "chain extent (no matched window; edges unprovable)"
   }
 }
