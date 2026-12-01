@@ -48,6 +48,17 @@ PHASES = [
     ("main", "rebal_ranges_r.txt", "main_events.txt", None),
     ("neg", "neg_matchable.txt", "neg_events.txt", "neg_matchable_ivals.txt"),
     ("negfull", "neg_deferred_spans.txt", "neg_events.txt", "neg_deferred.txt"),
+    # REPAIR. The 'negfull' parts for x1-x5, x9, x12 and x13 were damaged:
+    # each had been written by a killed worker and appended to by its
+    # replacement, leaving a corrupt gzip member in the middle of the file.
+    # The merge's reader stopped there and the merge then deleted the parts,
+    # so the logs behind the damage are gone from disk and have to be fetched
+    # again -- 256 `OrderFilled` logs on dni-gabbard alone, all of them in
+    # deferred blocks, so no matched pair and no Net moved. New 'y' ids on
+    # purpose: a worker resumes from the checkpoint named after its id, and
+    # reusing 'x' would make y-work resume inside an x span.
+    ("repair", "neg_repair_spans.txt", "neg_events.txt",
+     "neg_repair_ivals.txt"),
 ]
 
 

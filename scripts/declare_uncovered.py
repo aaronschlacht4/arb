@@ -78,25 +78,54 @@ def main():
                              for k, (a, b) in enumerate(extra)))
         print(f"wrote {len(extra)} swept range(s) to {q}")
 
+    # Two holes can look identical and mean opposite things, so classify
+    # each one against the verified lifetimes instead of asserting a reason
+    # for all of them. A hole outside every lifetime holds nothing of ours;
+    # a hole inside one is genuinely unscanned.
+    lives = mr.merge(list(mr.LIFETIMES.values()))
+    dead = [h for h in holes if not mr.intersect(lives, [h])]
+    outstanding = [h for h in holes if mr.intersect(lives, [h])]
+
     p = SWEEP / args.out
     lines = [
-        "# Blocks the merged neg tape does NOT hold yet. Every one is outside\n"
-        "# window_seconds of every Kalshi trade on all five markets, so none\n"
-        "# of them can change a matched pair -- which is why they were\n"
-        "# deferred. The 'negfull' phase is sweeping them for completeness.\n"
+        "# Blocks the merged neg tape does NOT hold. Each line says WHY, and\n"
+        "# the two reasons are not equally good:\n"
+        "#\n"
+        "#   no-condition-live -- no neg-risk condition this project tracks\n"
+        "#     existed in these blocks, so an OrderFilled log here cannot\n"
+        "#     carry one of our token ids. Nothing is missing: there is\n"
+        "#     nothing there to miss. Decided against the five lifetimes\n"
+        "#     verified on-chain, not against a slug or a date.\n"
+        "#\n"
+        "#   negfull-outstanding -- a block inside a live condition that the\n"
+        "#     completeness pass has not reached. This is a real hole. It\n"
+        "#     cannot change a MATCHED pair (nothing within window_seconds\n"
+        "#     of a Kalshi trade) but it can hide a Polymarket fill, so a\n"
+        "#     volume or fill-count read off this tape would be low.\n"
         f"# Regenerate with: python scripts/declare_uncovered.py --out "
         f"{args.out}\n",
     ]
-    for a, b in holes:
-        lines.append(f"#gap {a} {b} deferred: no Kalshi trade within "
-                     f"window_seconds, negfull pass outstanding\n")
+    for a, b in dead:
+        lines.append(f"#gap {a} {b} no-condition-live: no tracked neg-risk "
+                     f"condition was live in these blocks\n")
+    for a, b in outstanding:
+        lines.append(f"#gap {a} {b} negfull-outstanding: no Kalshi trade "
+                     f"within window_seconds, completeness pass not here "
+                     f"yet\n")
     p.write_text("".join(lines))
 
     nb = sum(b - a + 1 for a, b in holes)
+    nd = sum(b - a + 1 for a, b in dead)
+    no = sum(b - a + 1 for a, b in outstanding)
     span = args.hi - args.lo + 1
     print(f"covered   {sum(b - a + 1 for a, b in covered):>12,} blocks")
     print(f"declared  {nb:>12,} blocks in {len(holes):,} hole(s)  "
           f"({100.0 * nb / span:.1f}% of the range)")
+    print(f"  no-condition-live   {nd:>12,} in {len(dead):,} hole(s)  "
+          f"(nothing of ours was live there)")
+    print(f"  negfull-outstanding {no:>12,} in {len(outstanding):,} hole(s)  "
+          + ("<-- REAL, the tape is incomplete" if outstanding
+             else "(none: every live block is swept)"))
     print(f"wrote {p}")
 
 

@@ -149,6 +149,63 @@ def parts_for(ev):
     return parts
 
 
+def gz_lines(path, damage):
+    """Lines of a concatenated-gzip part, surviving a corrupt member.
+
+    WHY NOT `gzip.open`. A part file is APPENDED to: the supervisor relaunches
+    a killed worker and the new one adds gzip members to the file the dead one
+    left mid-write. gzip members concatenate, so a corrupt member usually sits
+    in the MIDDLE of the file with perfectly good members after it -- and a
+    reader that stops at the first error drops every log past it. That cost
+    256 `OrderFilled` logs on dni-gabbard alone, in blocks the sweep HAD
+    scanned, which then read as "this market did not trade". The loss was
+    silent: the merge reported the part as truncated-but-OK, because the
+    worker's checkpoint had passed its range and a checkpoint describes what
+    was written, not what can still be read.
+
+    So on a bad member, resync to the next member header and keep going.
+    `damage` collects one entry per member that would not decompress, so the
+    caller can still report the part as damaged even when everything was
+    recovered.
+    """
+    data = path.read_bytes()
+    pos, step = 0, 1 << 20
+    while pos < len(data):
+        d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+        out, i, broke = b"", pos, False
+        while i < len(data) and not d.eof:
+            try:
+                out += d.decompress(data[i:i + step])
+            except zlib.error:
+                broke = True
+                break
+            i += step
+        if not broke and not d.eof:
+            try:
+                out += d.flush()
+            except zlib.error:
+                broke = True
+        text = out.decode("utf-8", "ignore").split("\n")
+        if broke or not d.eof:
+            # The tail of a half-written member is a half-written line.
+            damage.append(path.name)
+            text = text[:-1]
+        for line in text:
+            if line.strip():
+                yield line
+        if broke:
+            nxt = data.find(b"\x1f\x8b\x08", pos + 1)
+            if nxt < 0:
+                return
+            pos = nxt
+        else:
+            # `i` ran past the end of the file on the last chunk, so clamp it
+            # to what was actually fed before subtracting the leftovers --
+            # otherwise the next member starts at a byte offset that is simply
+            # wrong, and every member after the first is skipped.
+            pos = min(i, len(data)) - len(d.unused_data)
+
+
 def merge(ev, apply_it):
     parts = parts_for(ev)
     if not parts:
@@ -158,6 +215,7 @@ def merge(ev, apply_it):
     lo = hi = None
     reach = {}          # worker suffix -> highest block recovered from it
     truncated = []
+    damaged = set()     # parts we must NOT delete: they are the only copy
     out = ev.poly_rpc_raw_gz
     tmp = out.with_suffix(".gz.part")
     fh = gzip.open(tmp, "wt", encoding="utf-8") if apply_it else None
@@ -169,25 +227,26 @@ def merge(ev, apply_it):
             sfx = ("merged" if p == ev.poly_rpc_raw_gz
                    else p.name.split(".")[-3])
             top = None
+            damage = []
             try:
-                with gzip.open(p, "rt", encoding="utf-8") as src:
-                    for line in src:
-                        if not line.strip():
-                            continue
-                        o = json.loads(line)
-                        key = (o["transactionHash"], o["logIndex"])
-                        b = int(o["blockNumber"], 16)
-                        top = b if top is None or b > top else top
-                        if key in seen:
-                            dup += 1
-                            continue
-                        seen.add(key)
-                        kept += 1
-                        lo = b if lo is None or b < lo else lo
-                        hi = b if hi is None or b > hi else hi
-                        if fh:
-                            fh.write(line if line.endswith("\n")
-                                     else line + "\n")
+                for line in gz_lines(p, damage):
+                    o = json.loads(line)
+                    key = (o["transactionHash"], o["logIndex"])
+                    b = int(o["blockNumber"], 16)
+                    top = b if top is None or b > top else top
+                    if key in seen:
+                        dup += 1
+                        continue
+                    seen.add(key)
+                    kept += 1
+                    lo = b if lo is None or b < lo else lo
+                    hi = b if hi is None or b > hi else hi
+                    if fh:
+                        fh.write(line if line.endswith("\n")
+                                 else line + "\n")
+                if damage:
+                    truncated.append((sfx, f"{len(damage)} bad member"))
+                    damaged.add(p)
             except (EOFError, gzip.BadGzipFile, OSError, zlib.error) as e:
                 # A gzip stream being appended to carries no end-of-stream
                 # marker until it is closed, and a KILLED worker leaves one
@@ -207,6 +266,7 @@ def merge(ev, apply_it):
                 # starts from. Silently stopping here would leave a coverage
                 # hole that later reads as "this market did not trade".
                 truncated.append((sfx, type(e).__name__))
+                damaged.add(p)
             if top is not None:
                 reach[sfx] = max(reach.get(sfx, 0), top)
     finally:
@@ -219,7 +279,14 @@ def merge(ev, apply_it):
         for q in parts:
             # `out` has just been replaced by the merge that read it; deleting
             # it here would delete the merge itself.
-            if q != out:
+            #
+            # A DAMAGED part is kept too, and that is not tidiness. Its bytes
+            # are the only copy of whatever the reader could not decode, so
+            # deleting it converts a recoverable problem into a re-scan. That
+            # is exactly what happened on 2026-11-30: eight parts were read,
+            # reported truncated-but-OK, and then unlinked, and the logs
+            # stranded behind their corrupt members had to be fetched again.
+            if q != out and q not in damaged:
                 q.unlink()
     return {"slug": ev.slug, "parts": len(parts), "kept": kept, "dups": dup,
             "lo": lo, "hi": hi, "out": out, "reach": reach,
@@ -290,15 +357,31 @@ def main():
     print(f"\n{done} event(s) {'merged' if args.apply else 'would be merged'}")
 
     if trunc:
-        # A truncated part is safe iff its worker's CHECKPOINT passed the end
-        # the manifest claims for it. The checkpoint is the right evidence and
-        # the highest recovered log is not: the fetcher flushes every handle
-        # and only then writes the checkpoint, so a checkpoint at block N
-        # proves every log below N is on disk -- whereas a quiet market simply
-        # has no log near a boundary, which would make a sound range look
-        # short. Reach is printed as information only.
-        print(f"\n{len(trunc)} truncated part file(s) -- a worker killed, or "
-              f"still running. Checked against their checkpoints:")
+        # WHAT A CHECKPOINT DOES AND DOES NOT PROVE. This check used to pass a
+        # truncated part whenever its worker's CHECKPOINT had passed the end
+        # the manifest claims, reasoning that the fetcher flushes every handle
+        # before writing the checkpoint, so a checkpoint at block N proves
+        # every log below N is on disk. The first half is true and the
+        # conclusion does not follow: being ON DISK is not being READABLE. A
+        # corrupt member stops a sequential reader dead, and the logs behind
+        # it are lost to the merge while the checkpoint still vouches for
+        # them. Eight parts passed that test on 2026-11-30 and the merged tape
+        # was missing 256 `OrderFilled` logs on dni-gabbard in swept blocks.
+        #
+        # The other half of the old reasoning survives, and it is why this
+        # cannot simply switch to comparing `reach`: a QUIET market has no log
+        # near its range end, so a short reach is normal and proves nothing
+        # either. Neither number settles it alone.
+        #
+        # So the rule is about DAMAGE, not about distance. gz_lines now
+        # resyncs past a corrupt member, and reports every member it could not
+        # decode. A part with no damaged member is sound whatever its reach. A
+        # part with one is UNPROVEN -- the blocks between its last readable
+        # log and its claim must be re-scanned, even though some of them will
+        # turn out to hold nothing. A needless re-scan costs hours; a hole
+        # reads later as "this market did not trade" and costs the number.
+        print(f"\n{len(trunc)} damaged part file(s) -- a worker killed, or "
+              f"still running:")
         bad = []
         for k, why in sorted(trunc.items(), key=lambda kv: kv[0]):
             claim = rmap.get(k, (None, None))[1]
@@ -308,8 +391,11 @@ def main():
             elif ck is None:
                 verdict = "*** NO CHECKPOINT ***"
                 bad.append(k)
+            elif "bad member" in why:
+                verdict = f"*** UNPROVEN: re-scan {reach.get(k, 0):,}..{claim:,}"
+                bad.append(k)
             elif ck - 1 >= claim:
-                verdict = f"OK (+{ck - 1 - claim:,} margin)"
+                verdict = f"OK (+{ck - 1 - claim:,} margin, no bad member)"
             else:
                 verdict = "*** SHORT ***"
                 bad.append(k)

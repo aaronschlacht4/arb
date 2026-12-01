@@ -7,6 +7,7 @@ that is simply wrong with no sign of it. So the check that refuses a gap is
 worth more than the merge itself, and these tests pin it down -- including
 that the one legitimate exception cannot be taken by accident.
 """
+import json
 import sys
 import tempfile
 import unittest
@@ -215,3 +216,84 @@ class CoverageWithOverlaps(unittest.TestCase):
         ranges = sorted([(0, 500), (100, 200), (900, 1_000)])
         gaps, _ = fps.check_coverage(ranges, declared=[(501, 700)])
         self.assertEqual(gaps, [(501, 899)])
+
+
+class CorruptMemberRecovery(unittest.TestCase):
+    """A corrupt gzip member must not hide the members after it.
+
+    This is the bug that cost real data. A part file is appended to: the
+    supervisor relaunches a killed worker and the new one adds members to the
+    file the dead one left mid-write, so a corrupt member sits in the MIDDLE
+    with good members behind it. `gzip.open` stops at the first error, so the
+    merge kept the prefix, called the part "truncated but OK" on the strength
+    of the worker's checkpoint, and dropped every log past the damage --
+    silently, because missing blocks look exactly like a market that did not
+    trade.
+    """
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+
+    def _members(self, *groups):
+        import gzip as gz
+        import json
+        blobs = []
+        for g in groups:
+            body = "".join(
+                json.dumps({"transactionHash": tx, "logIndex": "0x0",
+                            "blockNumber": hex(b)}) + "\n" for tx, b in g)
+            blobs.append(gz.compress(body.encode()))
+        return blobs
+
+    def test_a_corrupt_middle_member_does_not_hide_the_ones_after_it(self):
+        a, b, c = self._members([("0xa", 100)], [("0xb", 200)],
+                                [("0xc", 300)])
+        p = self.d / "part.jsonl.gz"
+        p.write_bytes(a + b[:len(b) // 2] + c)   # middle member half-written
+        dmg = []
+        got = [json.loads(x)["transactionHash"]
+               for x in fps.gz_lines(p, dmg)]
+        self.assertIn("0xc", got, "logs after the corrupt member were lost")
+        self.assertIn("0xa", got)
+        self.assertTrue(dmg, "damage was not reported")
+
+    def test_a_clean_concatenation_reports_no_damage(self):
+        a, b = self._members([("0xa", 100)], [("0xb", 200)])
+        p = self.d / "clean.jsonl.gz"
+        p.write_bytes(a + b)
+        dmg = []
+        got = [json.loads(x)["transactionHash"] for x in fps.gz_lines(p, dmg)]
+        self.assertEqual(got, ["0xa", "0xb"])
+        self.assertEqual(dmg, [], "a sound part was called damaged")
+
+    def test_a_truncated_tail_keeps_the_prefix_and_reports_damage(self):
+        a, b = self._members([("0xa", 100)], [("0xb", 200)])
+        p = self.d / "tail.jsonl.gz"
+        p.write_bytes(a + b[:len(b) // 2])
+        dmg = []
+        got = [json.loads(x)["transactionHash"] for x in fps.gz_lines(p, dmg)]
+        self.assertEqual(got, ["0xa"])
+        self.assertTrue(dmg)
+
+    def test_a_damaged_part_is_not_deleted_by_the_merge(self):
+        """Its bytes are the only copy of what the reader could not decode.
+
+        Deleting it turns a recoverable problem into a re-scan, which is what
+        happened: eight parts were unlinked after being reported OK.
+        """
+        import json as js
+        stem = "polymarket_rpc_orderfilled_0xabc"
+
+        class E:
+            slug = "fake"
+            raw_dir = self.d
+            poly_rpc_raw_jsonl = self.d / (stem + ".jsonl")
+            poly_rpc_raw_gz = self.d / (stem + ".jsonl.gz")
+        ev = E()
+        a, b = self._members([("0xa", 100)], [("0xb", 200)])
+        bad = self.d / f"{stem}.x1.jsonl.gz"
+        bad.write_bytes(a + b[:len(b) // 2])
+        r = fps.merge(ev, True)
+        self.assertTrue(bad.exists(), "the only copy of the damage was deleted")
+        self.assertTrue(r["truncated"])
+        _ = js
