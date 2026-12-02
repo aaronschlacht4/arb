@@ -293,9 +293,13 @@ unreliable among them. It is a column instead.
 
 ## Limits
 
-- Only `presidential-2024` / `-v2` are chain-verified so far: one market, one
-  month, 2.3M fills. It is the largest market in the set and the one carrying
-  the largest Net, but it is one market.
+- Chain-verified as of 2026-12-01: **6 of 36 markets**
+  (`presidential-2024`, `-v2`, `presidential-2024-harris`,
+  `maduro-out-jan2026`, `tiktok-ban-may2025`, `dni-gabbard`,
+  `us-recession-2025`), with `trump-visit-china` recorded **UNPROVEN** because
+  its trading moved to an exchange contract this project does not scan. The
+  ledger `events/_poly_onchain.json` is the record; `ACCURACY.md` §3 tabulates
+  it. The other 30 markets' Polymarket legs come from the Data API.
 - The scan covers the **matched window**, so it cannot detect a tape missing
   whole days outside that window. That does not affect a Net, which is
   computed only inside it.
@@ -306,9 +310,12 @@ unreliable among them. It is a column instead.
   clean tape it yields is 1.7 GB. `raw/` and `clean/` are gitignored, and the
   scan is resumable from a checkpoint. Disk, not API cost or rate limit, is
   the binding constraint on a full sweep.
-- The full sweep has not been run: 18.3 h of scanning across two passes. The
-  figures above are measured per-event windows and a merged union, not an
-  estimate, so the decision can be made on numbers.
+- The full sweep **has** now been run (2026-11-29 07:18 → 2026-12-01 00:49,
+  four phases, ~503M logs): see `HOW_IT_WORKS.md` §6.7 for the per-phase
+  timings. The 18.3 h estimate above was the pre-run figure; the actual cost
+  was higher, largely because of the three days of orphan workers competing for
+  the same data cap and the `repair` phase that followed a gzip corruption
+  (`ACCURACY.md` §5.2, §5.4).
 
 ## Does the sweep cover everywhere a missing trade could matter?
 
